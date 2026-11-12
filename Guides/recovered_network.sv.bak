@@ -1,0 +1,50 @@
+import nipu_pkg::*;
+
+module network #(
+    parameter logic [3:0] ID = 4'd0,
+    parameter int NC = 1,
+    parameter int NG = 1
+)(
+    input  logic        clk, rst_n,
+    input  logic [7:0]  uart_rx_data,
+    input  logic        uart_rx_valid,
+    output logic        uart_tx_start,
+    output logic [7:0]  uart_tx_data,
+    input  logic        uart_tx_busy
+);
+    logic [31:0] net_addr;
+    logic [15:0] net_data;
+    logic        net_valid, net_start;
+
+    logic [511:0] net_up_mem;
+    logic         net_up_done;
+
+    ic #(.LEVEL(0), .ID(ID)) net_ic (
+        .clk(clk), .rst_n(rst_n),
+        .rx_data(uart_rx_data), .rx_valid(uart_rx_valid),
+        .tx_start(uart_tx_start), .tx_data(uart_tx_data), .tx_busy(uart_tx_busy),
+        .pkt_in_valid(1'b0), .pkt_in_addr(32'd0), .pkt_in_data(16'd0),
+        .down_addr(net_addr), .down_data(net_data),
+        .down_valid(net_valid), .down_start(net_start),
+        .up_c_mem(net_up_mem), .up_done(net_up_done)
+    );
+
+    // NC chains (broadcast + ID filter). For NC=1, direct wire.
+    genvar ci;
+    generate
+        for (ci = 0; ci < NC; ci++) begin : C
+            logic [511:0] c_mem;
+            logic         c_done;
+            chain #(.ID(ci[3:0]), .NG(NG)) c (
+                .clk(clk), .rst_n(rst_n),
+                .pkt_in_valid(net_valid),
+                .pkt_in_addr(net_addr),
+                .pkt_in_data(net_data),
+                .up_done(c_done), .up_mem(c_mem)
+            );
+        end
+    endgenerate
+
+    assign net_up_mem  = C[0].c_mem;
+    assign net_up_done = C[0].c_done;
+endmodule

@@ -1,0 +1,18 @@
+# Gowin build outputs
+NIPU_FPGA/impl/
+NIPU_FPGA/src/impl/
+NIPU_FPGA/*.gprj.bak
+NIPU_FPGA/*.gprj.user
+
+# Simulation build files
+work/
+transcript
+vsim.wlf
+*.vcd
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store

@@ -1,0 +1,16 @@
+independentController/nipu_pkg.sv
+independentController/ic.sv
+independentController/network.sv
+int/int_mac.sv
+float/float_mac.sv
+pe/pe.sv
+systolic_4x4/systolic_4x4.sv
+systolic_4x4/systolic_top.sv
+sparse/compressor4.sv
+sparse/sparse_pe.sv
+sparse/sparse_top.sv
+uart/por_gen.sv
+uart/uart_rx.sv
+uart/uart_tx.sv
+fpga_top.sv
+independentController/network_tb.sv

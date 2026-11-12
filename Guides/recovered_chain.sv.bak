@@ -1,0 +1,54 @@
+import nipu_pkg::*;
+
+module chain #(
+    parameter logic [3:0] ID = 4'd0,
+    parameter int NG = 1
+)(
+    input  logic        clk, rst_n,
+    input  logic        pkt_in_valid,
+    input  logic [31:0] pkt_in_addr,
+    input  logic [15:0] pkt_in_data,
+    output logic        up_done,
+    output logic [511:0] up_mem
+);
+    logic [31:0] chain_addr;
+    logic [15:0] chain_data;
+    logic        chain_valid, chain_start;
+
+    logic [511:0] chain_up_mem;
+    logic         chain_up_done;
+
+    ic #(.LEVEL(1), .ID(ID)) chain_ic (
+        .clk(clk), .rst_n(rst_n),
+        .rx_data(8'd0), .rx_valid(1'b0),
+        .tx_start(), .tx_data(), .tx_busy(1'b0),
+        .pkt_in_valid(pkt_in_valid), .pkt_in_addr(pkt_in_addr), .pkt_in_data(pkt_in_data),
+        .down_addr(chain_addr), .down_data(chain_data),
+        .down_valid(chain_valid), .down_start(chain_start),
+        .up_c_mem(chain_up_mem), .up_done(chain_up_done)
+    );
+
+    // NG grids in this chain (broadcast + ID filter).
+    // For NG=1, only one grid exists and it always matches.
+    genvar gi;
+    generate
+        for (gi = 0; gi < NG; gi++) begin : G
+            logic [511:0] g_mem;
+            logic         g_done;
+            grid #(.ID(gi[3:0])) g (
+                .clk(clk), .rst_n(rst_n),
+                .pkt_in_valid(chain_valid),
+                .pkt_in_addr(chain_addr),
+                .pkt_in_data(chain_data),
+                .up_done(g_done), .up_mem(g_mem)
+            );
+        end
+    endgenerate
+
+    // For NG=1, direct wire. For NG>1, aggregate (TODO).
+    assign chain_up_mem  = G[0].g_mem;
+    assign chain_up_done = G[0].g_done;
+
+    assign up_mem  = chain_up_mem;
+    assign up_done = chain_up_done;
+endmodule

@@ -1,0 +1,53 @@
+import nipu_pkg::*;
+
+module grid #(
+    parameter logic [3:0] ID = 4'd0
+)(
+    input  logic        clk, rst_n,
+    input  logic        pkt_in_valid,
+    input  logic [31:0] pkt_in_addr,
+    input  logic [15:0] pkt_in_data,
+    output logic        up_done,
+    output logic [511:0] up_mem
+);
+    logic [31:0] grid_addr;
+    logic [15:0] grid_data;
+    logic        grid_valid, grid_start;
+    logic        is_float_mode;
+
+    logic [511:0] grid_up_mem;
+    logic         grid_up_done;
+
+    ic #(.LEVEL(2), .ID(ID)) grid_ic (
+        .clk(clk), .rst_n(rst_n),
+        .rx_data(8'd0), .rx_valid(1'b0),
+        .tx_start(), .tx_data(), .tx_busy(1'b0),
+        .pkt_in_valid(pkt_in_valid), .pkt_in_addr(pkt_in_addr), .pkt_in_data(pkt_in_data),
+        .down_addr(grid_addr), .down_data(grid_data),
+        .down_valid(grid_valid), .down_start(grid_start),
+        .up_c_mem(grid_up_mem), .up_done(grid_up_done)
+    );
+
+    // CONFIG: op field of last packet was OP_CONFIG -> latch is_float
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) is_float_mode <= 1'b0;
+        else if (grid_valid && addr_op(grid_addr) == OP_CONFIG)
+            is_float_mode <= grid_data[0];
+    end
+
+    // LOAD: op == OP_LOAD, ab = bit[5], idx = bits[3:0]
+    wire        grid_we   = grid_valid && (addr_op(grid_addr) == OP_LOAD);
+    wire        grid_sel  = addr_ab(grid_addr);
+    wire [3:0]  grid_idx  = addr_idx(grid_addr);
+
+    sparse_top x (
+        .clk(clk), .rst_n(rst_n), .is_float(is_float_mode),
+        .host_we(grid_we), .host_sel(grid_sel),
+        .host_addr(grid_idx), .host_wdata(grid_data),
+        .start(grid_start),
+        .c_mem(grid_up_mem), .done(grid_up_done)
+    );
+
+    assign up_mem  = grid_up_mem;
+    assign up_done = grid_up_done;
+endmodule
