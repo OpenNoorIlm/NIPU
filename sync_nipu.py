@@ -28,12 +28,10 @@ GOWIN_SRC = ROOT / "NIPU_FPGA" / "src"
 # Add new files here as the project grows.
 # =====================================================================
 SYNC_FILES = [
+    ("nipu_top.sv",                        "nipu_top.sv"),
+    ("dma.sv",                            "dma.sv"),
     ("fpga_top.sv",                        "fpga_top.sv"),
     ("independentController/nipu_pkg.sv",  "nipu_pkg.sv"),
-    ("independentController/ic.sv",        "ic.sv"),
-    ("levels/collector.sv",                "collector.sv"),
-    ("levels/grid.sv",                     "grid.sv"),
-    ("levels/chain.sv",                    "chain.sv"),
     ("sparse/network.sv",                  "network.sv"),
     ("sparse/mac.sv",                      "mac.sv"),
     ("sparse/compressor4.sv",              "compressor4.sv"),

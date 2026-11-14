@@ -1,6 +1,8 @@
-module network (
+module network #(
+    parameter bit USE_FLOAT = 1'b0
+)(
     input  logic        clk, rst_n,
-    input  logic        is_float,
+    input  logic [15:0] cfg,
     input  logic        host_we, host_sel,
     input  logic [3:0]  host_addr,
     input  logic [15:0] host_wdata,
@@ -43,9 +45,9 @@ module network (
     generate
         for (pi = 0; pi < 4; pi++) begin : MAC_ROW
             for (pj = 0; pj < 4; pj++) begin : MAC_COL
-                mac m (
+                mac #(.USE_FLOAT(USE_FLOAT)) m (
                     .clk(clk), .rst_n(rst_n), .clear(start),
-                    .is_float(is_float),
+                    .cfg(cfg),
                     .a_val(comp_val[pi]),
                     .a_idx(comp_idx[pi]),
                     .a_valid(comp_valid[pi]),

@@ -1,0 +1,2 @@
+2 7 uart_rx 4 fast 39 /home/bismillah/Projects/NIPU/work_uart 0 0 0 0 137 0
+1 10 uart_rx_tb 4 fast 39 /home/bismillah/Projects/NIPU/work_uart 0 0 0 0 285 0

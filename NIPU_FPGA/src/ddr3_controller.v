@@ -379,6 +379,7 @@ always @(posedge pclk) begin
 
             // DQ output
             dq_out[6] <= 0; dq_out[7] <= din;
+            dq_out[4] <= 0; dq_out[5] <= 0;
             dq_oen <= 4'b1110;
 
             // DM, umask the word we are writing to
@@ -546,6 +547,7 @@ always @(posedge pclk) begin
                 if (rcalib_cnt == NIB'(RCALIB_COUNT - 1)) begin
                     // read calibration is achieved
                     rcalib_done <= 1'b1;
+
                     {nRAS[0], nCAS[0], nWE[0]} <= CMD_PreCharge;    // precharge
                     BA[0] <= 0; A[0] <= 0;                          // bank 0, row 0
                     // exit read calib
@@ -638,8 +640,7 @@ generate
     // DQSW270 is fclk delayed WSTEP+DLLSTEP+180-degrees.
     for (genvar i0 = 0; i0 < 2; i0++) begin : gen_dqs_controller
         DQS #(
-            .DQS_MODE("X4"), .HWL("false")       // HWL is related to WL&RL
-            // .DQS_MODE("X4"), .HWL("true")   
+            .DQS_MODE("X4"), .HWL("false")        // HWL=true: update1 same cycle as update0
         ) u_dqs (
             .FCLK(fclk), .PCLK(pclk), .DQSIN(DDR3_DQS[i0]), .RESET(~rst_lock_n), .HOLD(dqs_hold), 
             .RLOADN(1'b0), .WLOADN(1'b0), .RMOVE(1'b0), .WMOVE(1'b0),

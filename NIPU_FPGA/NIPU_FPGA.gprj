@@ -5,21 +5,20 @@
     <Version>5</Version>
     <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7">gw2a18c-011</Device>
     <FileList>
-        <File path="src/chain.sv" type="file.verilog" enable="1"/>
-        <File path="src/collector.sv" type="file.verilog" enable="1"/>
+        <File path="src/bram_ctrl.sv" type="file.verilog" enable="1"/>
         <File path="src/compressor4.sv" type="file.verilog" enable="1"/>
-        <File path="src/ddr3_test_top.sv" type="file.verilog" enable="1"/>
-        <File path="src/gowin_rpll.v" type="file.verilog" enable="1"/>
         <File path="src/ddr3_controller.v" type="file.verilog" enable="1"/>
+        <File path="src/ddr3_test_top.sv" type="file.verilog" enable="1"/>
+        <File path="src/dma.sv" type="file.verilog" enable="1"/>
         <File path="src/echo_top.sv" type="file.verilog" enable="1"/>
         <File path="src/float_mac.sv" type="file.verilog" enable="1"/>
         <File path="src/fpga_top.sv" type="file.verilog" enable="1"/>
-        <File path="src/grid.sv" type="file.verilog" enable="1"/>
-        <File path="src/ic.sv" type="file.verilog" enable="1"/>
+        <File path="src/gowin_rpll.v" type="file.verilog" enable="1"/>
         <File path="src/int_mac.sv" type="file.verilog" enable="1"/>
         <File path="src/mac.sv" type="file.verilog" enable="1"/>
         <File path="src/network.sv" type="file.verilog" enable="1"/>
         <File path="src/nipu_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="src/nipu_top.sv" type="file.verilog" enable="1"/>
         <File path="src/por_gen.sv" type="file.verilog" enable="1"/>
         <File path="src/uart_rx.sv" type="file.verilog" enable="1"/>
         <File path="src/uart_tx.sv" type="file.verilog" enable="1"/>
