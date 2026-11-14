@@ -24,20 +24,16 @@ module nipu_top (
     logic ddr3_rd, ddr3_wr; logic [26:0] ddr3_addr; logic [15:0] ddr3_din, ddr3_dout;
     logic ddr3_data_ready, ddr3_busy, write_level_done, read_calib_done;
 
-    // Use On-Chip BRAM (No calibration required!)
-    bram_ctrl u_bram (
+    ddr3_controller #(.ROW_WIDTH(14), .COL_WIDTH(10)) u_ddr3 (
         .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n),
-        .rd(ddr3_rd), .wr(ddr3_wr), .refresh(1'b0), .addr(ddr3_addr), 
-        .din(ddr3_din), .dout(ddr3_dout),
-        .data_ready(ddr3_data_ready), .busy(ddr3_busy),
-        .write_level_done(write_level_done), .read_calib_done(read_calib_done)
+        .rd(ddr3_rd), .wr(ddr3_wr), .refresh(1'b0), .addr(ddr3_addr), .din(ddr3_din), .dout(ddr3_dout),
+        .dout128(), .data_ready(ddr3_data_ready), .busy(ddr3_busy),
+        .write_level_done(write_level_done), .wstep(), .read_calib_done(read_calib_done),
+        .rclkpos(), .rclksel(), .debug(),
+        .DDR3_DQ(DDR3_DQ), .DDR3_DQS(DDR3_DQS), .DDR3_A(DDR3_A), .DDR3_BA(DDR3_BA),
+        .DDR3_nRAS(DDR3_nRAS), .DDR3_nCAS(DDR3_nCAS), .DDR3_nWE(DDR3_nWE), .DDR3_nCS(DDR3_nCS),
+        .DDR3_CK(DDR3_CK), .DDR3_CKE(DDR3_CKE), .DDR3_nRESET(DDR3_nRESET), .DDR3_DM(DDR3_DM), .DDR3_ODT(DDR3_ODT)
     );
-
-    // Tie off DDR3 pins to prevent synthesis errors
-    assign DDR3_A = '0;  assign DDR3_BA = '0;
-    assign DDR3_nCS = 1'b1; assign DDR3_nRAS = 1'b1; assign DDR3_nCAS = 1'b1; assign DDR3_nWE = 1'b1;
-    assign DDR3_CK = 1'b0;  assign DDR3_CKE = 1'b0; assign DDR3_ODT = 1'b0; assign DDR3_nRESET = 1'b1;
-    assign DDR3_DM = '0; assign DDR3_DQ = 16'bz; assign DDR3_DQS = 2'bzz;
 
     logic dma_start, dma_done, net_we, net_sel, net_start, net_done;
     logic [3:0] net_addr; logic [15:0] net_wdata; logic [511:0] net_c_mem;
@@ -51,7 +47,6 @@ module nipu_top (
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done)
     );
 
-    // Hardcoded INT12 precision so MACs don't multiply by zero
     network #(.USE_FLOAT(1'b0)) u_network (
         .clk(clk_100m), .rst_n(sys_rst_n), .cfg(16'h0018),
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata),
@@ -65,6 +60,13 @@ module nipu_top (
     wire  [26:0] clean_addr = {pkt_addr[26:18], 2'b00, pkt_addr[15:0]};
     logic read_req_flag; logic [26:0] read_addr;
     logic uart_wr; logic [26:0] uart_addr; logic [15:0] uart_din;
+    logic write_pending;
+
+    always_ff @(posedge clk_100m or negedge sys_rst_n) begin
+        if (!sys_rst_n) write_pending <= 1'b0;
+        else if (uart_wr) write_pending <= 1'b1;
+        else if (write_pending && !ddr3_busy) write_pending <= 1'b0;
+    end
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin 
@@ -72,7 +74,8 @@ module nipu_top (
         end else begin
             dma_start <= 0; uart_wr <= 0; read_req_flag <= 0;
             case (state)
-                IDLE: if (rx_valid && rx_data == 8'hAA) state <= ADDR0;
+                // Wait for DDR3 calibration before accepting packets
+                IDLE: if (rx_valid && rx_data == 8'hAA && read_calib_done) state <= ADDR0;
                 ADDR0: if (rx_valid) begin pkt_addr[31:24] <= rx_data; state <= ADDR1; end
                 ADDR1: if (rx_valid) begin pkt_addr[23:16] <= rx_data; state <= ADDR2; end
                 ADDR2: if (rx_valid) begin pkt_addr[15:8]  <= rx_data; state <= ADDR3; end
@@ -94,9 +97,9 @@ module nipu_top (
     end
 
     // Read Engine
-    typedef enum logic [2:0] {R_IDLE, R_WAIT_IDLE, R_WAIT_BUSY, R_WAIT_DATA, R_TX_SETUP, R_TX_WAIT, R_TX_NEXT} rstate_t;
+    typedef enum logic [2:0] {R_IDLE, R_WAIT_IDLE, R_WAIT_BUSY, R_WAIT_DATA, R_TX_SETUP, R_TX_WAIT, R_TX_NEXT, R_TIMEOUT} rstate_t;
     rstate_t rstate;
-    logic [5:0] r_idx;
+    logic [5:0] r_idx; logic [7:0] rd_timeout;
     logic [15:0] r_buffer [0:31];
     logic [3:0] tx_nibble_idx;
     logic uart_tx_start; logic [7:0] uart_tx_data; logic uart_tx_busy;
@@ -105,33 +108,61 @@ module nipu_top (
     wire uart_read_active = (rstate != R_IDLE);
     assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr);
     assign ddr3_rd = uart_read_active ? rd_pulse : dma_rd;
-    assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr);
-    assign ddr3_din = uart_wr ? uart_din : dma_din;
+    assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : ((uart_wr | write_pending) ? uart_addr : dma_addr);
+    assign ddr3_din = (uart_wr | write_pending) ? uart_din : dma_din;
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
-            rstate <= R_IDLE; r_idx <= 0; tx_nibble_idx <= 0; rd_pulse <= 0; uart_tx_start <= 0;
+            rstate <= R_IDLE; r_idx <= 0; rd_timeout <= 0; tx_nibble_idx <= 0;
+            rd_pulse <= 0; uart_tx_start <= 0;
         end else begin
             uart_tx_start <= 0; rd_pulse <= 0;
             case (rstate)
-                R_IDLE: if (read_req_flag) begin r_idx <= 0; rstate <= R_WAIT_IDLE; end
-                R_WAIT_IDLE: if (!ddr3_busy) begin rd_pulse <= 1; rstate <= R_WAIT_BUSY; end
-                R_WAIT_BUSY: if (ddr3_busy) rstate <= R_WAIT_DATA;
-                R_WAIT_DATA: if (ddr3_data_ready) begin
-                    r_buffer[r_idx] <= ddr3_dout;
+                R_IDLE: begin
+                    rd_timeout <= 0;
+                    if (read_req_flag) begin r_idx <= 0; rstate <= R_WAIT_IDLE; end
+                end
+                R_WAIT_IDLE: begin
+                    if (!ddr3_busy) begin rd_pulse <= 1; rd_timeout <= 0; rstate <= R_WAIT_BUSY; end
+                    else if (rd_timeout >= 8'd100) begin rd_timeout <= 0; rstate <= R_TIMEOUT; end
+                    else rd_timeout <= rd_timeout + 1;
+                end
+                R_WAIT_BUSY: begin
+                    if (ddr3_busy) begin rd_timeout <= 0; rstate <= R_WAIT_DATA; end
+                    else if (rd_timeout >= 8'd100) begin rd_timeout <= 0; rstate <= R_TIMEOUT; end
+                    else rd_timeout <= rd_timeout + 1;
+                end
+                R_WAIT_DATA: begin
+                    if (ddr3_data_ready) begin
+                        rd_timeout <= 0;
+                        r_buffer[r_idx] <= ddr3_dout;
+                        if (r_idx == 31) begin r_idx <= 0; tx_nibble_idx <= 0; rstate <= R_TX_SETUP; end
+                        else begin r_idx <= r_idx + 1; rstate <= R_WAIT_IDLE; end
+                    end else if (rd_timeout >= 8'd100) begin
+                        rd_timeout <= 0;
+                        r_buffer[r_idx] <= 16'hDEAD;
+                        if (r_idx == 31) begin r_idx <= 0; tx_nibble_idx <= 0; rstate <= R_TX_SETUP; end
+                        else begin r_idx <= r_idx + 1; rstate <= R_WAIT_IDLE; end
+                    end else rd_timeout <= rd_timeout + 1;
+                end
+                R_TIMEOUT: begin
+                    r_buffer[r_idx] <= 16'hFFFF;
                     if (r_idx == 31) begin r_idx <= 0; tx_nibble_idx <= 0; rstate <= R_TX_SETUP; end
                     else begin r_idx <= r_idx + 1; rstate <= R_WAIT_IDLE; end
                 end
                 R_TX_SETUP: begin
                     uart_tx_start <= 1;
-                    if (tx_nibble_idx < 4) uart_tx_data <= hex2ascii(r_buffer[r_idx][(3-tx_nibble_idx)*4 +: 4]);
+                    if (tx_nibble_idx < 4)
+                        uart_tx_data <= hex2ascii(r_buffer[r_idx][(3-tx_nibble_idx)*4 +: 4]);
                     else if (tx_nibble_idx == 4) uart_tx_data <= 8'h0D;
                     else uart_tx_data <= 8'h0A;
                     rstate <= R_TX_WAIT;
                 end
                 R_TX_WAIT: begin
                     uart_tx_start <= 0;
-                    if (uart_tx_busy) rstate <= R_TX_NEXT;
+                    if (uart_tx_busy) begin rd_timeout <= 0; rstate <= R_TX_NEXT; end
+                    else if (rd_timeout >= 8'd100) begin rd_timeout <= 0; rstate <= R_TX_NEXT; end
+                    else rd_timeout <= rd_timeout + 1;
                 end
                 R_TX_NEXT: begin
                     if (!uart_tx_busy) begin
