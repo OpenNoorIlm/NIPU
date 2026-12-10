@@ -171,6 +171,7 @@ Host ──UART──► ic.v ──packet decode──► nipu_top ──start�
 | `levels/grid.sv` | `grid` | Grid of independent chains. |
 | `levels/collector.sv` | `collector` | Collects grid results. |
 | `independentController/ic.sv` | `ic` | Packet → command controller (write/start/read/config). |
+| `memory/bram_buffer.sv` | `bram_buffer` | Dual-port BSRAM scratchpad (host write / compute read). |
 | `NIPU_FPGA/src/ddr3_controller.v` | `ddr3_controller` | DDR3 PHY + write/read controller. |
 | `nipu_top.sv` | `nipu_top` | Top-level: UART packets, DMA, DDR3 path. |
 
@@ -194,6 +195,7 @@ localparam int NA  = 4;   // activations per compressor
 ```
 NIPU/
 ├── README.md, SECURITY.md, CONTRIBUTING.md
+├── LICENSE-HARDWARE, LICENSE-SOFTWARE
 ├── independentController/   ic.sv, nipu_pkg.sv (packet format + sizes)
 ├── levels/                  collector.sv, grid.sv, chain.sv (hierarchy)
 ├── sparse/                  network.sv, mac.sv, compressor4.sv (PEs)
@@ -204,9 +206,12 @@ NIPU/
 ├── NIPU_FPGA/               FPGA project: top, DDR3 controller, bitstreams
 │   └── src/                 ddr3_controller.v, ddr3_test_top.sv, nipu_top.sv, ...
 ├── tb/                      testbenches
-├── sync_nipu.py             copy sources into the Gowin project
-├── ddr3_smoke.py            DDR3 address hammer / pattern tester
-├── host.py, map_ddr3.py, scan_memory.py   host tooling
+├── docs/                    DDR3.md, UART.md, nextpnr notes, ...
+├── scripts/                 sync_nipu.py, host tooling, test scripts
+├── hardware/                hardware assets + CERN-OHL-S license
+├── software/                software assets + GPL-3.0 license
+├── archive/                 legacy scripts, ModelSim work libs, old Guides/
+├── third_party/             reference clones (ddr3-tang-primer-20k)
 └── dqs_fuzz/                DQS bitstream fuzzing + open-source routing work
 ```
 
@@ -231,7 +236,7 @@ No new MACs are required to add a format — it is a config change.
 ## Hardware
 
 - **Board:** Sipeed Tang Primer 20K (GOWIN GW2A-18C, 20K LUTs, SODIMM, SRAM-based).
-- **UART:** M11 TX (LVCMOS33), H11 27 MHz clock (LVCMOS18).
+- **UART:** M11 TX, T13 RX (LVCMOS33), H11 27 MHz clock (LVCMOS33).
 - **DDR3:** bank 4/5, DQ0-15 + DQS0/1, DM0/1 (see `NIPU_FPGA/src/ddr3_pins.cst`).
 
 ---
@@ -241,13 +246,13 @@ No new MACs are required to add a format — it is a config change.
 ### GOWIN GUI Flow
 
 Open `NIPU_FPGA/NIPU_FPGA.gprj`, Synthesize → Place & Route → Program.
-`sync_nipu.py` copies RTL sources into the project.
+`scripts/sync_nipu.py` copies RTL sources into the project.
 
 ### Open-Source Flow (yosys + nextpnr)
 
 NIPU is actively migrating to a **100% open-source** flow. See
-`nextpnr_gowin_ddr3_MATURATION_PLAN.md` for the roadmap and
-`nextpnr_gowin_9_FIXES.md` for the 9 real nextpnr-gowin fixes already applied.
+`docs/nextpnr_gowin_ddr3_MATURATION_PLAN.md` for the roadmap and
+`docs/nextpnr_gowin_9_FIXES.md` for the nextpnr-gowin fixes already applied.
 
 - **yosys** synthesizes the full DDR3 controller.
 - **nextpnr-himbaechel** (Gowin arch) packs, places, and routes — the
@@ -261,18 +266,31 @@ NIPU is actively migrating to a **100% open-source** flow. See
 ```bash
 # 1. Build + flash via Gowin GUI (NIPU_FPGA.gprj) or the open-source flow.
 # 2. Test the memory:
-python3 ddr3_smoke.py          # full address hammer / pattern test
-python3 test_ddr3_direct.py    # single-word write/read
+python3 scripts/ddr3_smoke.py          # full address hammer / pattern test
+python3 scripts/test_ddr3_direct.py    # single-word write/read
 # 3. Talk to the design:
-python3 host.py
+python3 scripts/host.py
 ```
 
 ---
 
 ## Simulation
 
+Five testbenches live in `tb/`: `collector_tb`, `compressor4_tb`, `ic_tb`,
+`int_mac_tb`, and `network_tb`. The simplest way to run one is the driver
+script in `levels/` (defaults to `network_tb`):
+
 ```bash
-# ModelSim/Questa (see run.do):
+levels/run.do collector_tb     # compile + simulate collector_tb
+levels/run.do network_tb       # compile + simulate network_tb
+levels/run.do int_mac_tb       # INT1-16 MAC testbench
+levels/run.do compressor4_tb   # sparse compressor testbench
+levels/run.do ic_tb            # controller packet-decode testbench
+```
+
+Or compile manually with ModelSim/Questa:
+
+```bash
 vlog -work work independentController/nipu_pkg.sv independentController/ic.sv \
   levels/*.sv sparse/*.sv int/int_mac.sv float/float_mac.sv nipu_top.sv tb/collector_tb.sv
 # Open the testbench waveforms and verify pass.
@@ -284,8 +302,8 @@ vlog -work work independentController/nipu_pkg.sv independentController/ic.sv \
 
 NIPU includes a full DDR3 controller (`NIPU_FPGA/src/ddr3_controller.v`) with
 write-leveling and read-calibration. The `clean_addr` fix in `nipu_top.sv`
-strips the OP bits so reads/writes address the same DDR3 cell. See `DDR3.md`
-and `DDR3_BIG_CORRECTION.md`.
+strips the OP bits so reads/writes address the same DDR3 cell. See `docs/DDR3.md`
+and `docs/DDR3_BIG_CORRECTION.md`.
 
 ---
 
@@ -301,7 +319,7 @@ and `DDR3_BIG_CORRECTION.md`.
 | UART TX/RX | ✅ done |
 | DDR3 write/read path | ✅ works on board |
 | Open-source routing (write path) | ✅ proven |
-| Open-source routing (read path) | ⏳ in progress |
+| Open-source routing (read path) | ✅ routes + packs (hardware bring-up pending) |
 | Scale / silicon | ⬜ future |
 
 ---

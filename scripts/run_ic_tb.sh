@@ -2,8 +2,8 @@
 # Compile + run ic_tb from project root. Works no matter what directory you invoke it from.
 set -e
 
-# Force cwd to project root (where tang20k.cst lives)
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Force cwd to project root (parent of this scripts/ dir)
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 # Sanity check — fail early with clear error if files are missing

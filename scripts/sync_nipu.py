@@ -20,7 +20,7 @@ import hashlib
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 GOWIN_SRC = ROOT / "NIPU_FPGA" / "src"
 
 # =====================================================================

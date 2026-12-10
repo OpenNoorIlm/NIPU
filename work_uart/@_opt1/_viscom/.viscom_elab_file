@@ -1,1 +1,0 @@
-/home/bismillah/altera/25.1std/questa_fse/linux_x86_64/VisualizerRls/bin/viscom -nolock -quiet -jmem_size 934320 work_uart.uart_rx_tb -quiet -auto_acc_if_foreign -work work_uart -allow_unnamed -o _opt1 -id 1-4845e64a7a3f-6af595d0-82691-601b

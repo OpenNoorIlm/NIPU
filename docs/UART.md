@@ -32,7 +32,7 @@ module fpga_top (
 ## 4. The ESP32 Boot Loop (False Positives)
 **Symptom:** Python reads 4000+ bytes of garbage like `[relay] ready...` repeatedly, or gets 0 bytes.
 **Cause:** When Python opens the serial port, Linux automatically toggles the `DTR` and `RTS` pins, which are wired to the ESP32's EN/BOOT pins. This resets the ESP32 into a boot loop.
-**Fix:** Always disable DTR/RTS in `host.py` right after opening the port:
+**Fix:** Always disable DTR/RTS in `scripts/host.py` right after opening the port:
 ```python
 ser = serial.Serial('/dev/ttyUSB0', 115200, timeout=3)
 ser.dtr = False
@@ -71,7 +71,7 @@ If you are getting 0 bytes and don't know if the hardware or the math logic is b
 3. If `b'HELLO'` echoes back, the wiring, pins, and UART cores are 100% perfect, and the bug is in the NIPU matrix logic.
 
 ## 8. Protocol Details
-If the math is failing, check `host.py` packet formatting:
+If the math is failing, check `scripts/host.py` packet formatting:
 *   `0xAA` = Start Byte
 *   `32-bit` Address
 *   `16-bit` Data

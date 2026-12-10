@@ -16,3 +16,7 @@ __pycache__/
 
 # OS junk
 .DS_Store
+
+# ModelSim work libs (moved to archive/)
+work_uart/
+*.vstf

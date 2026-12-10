@@ -69,7 +69,7 @@ B3. Add gowin global-net detection for high-fanout nets in router1
 ### Phase C — Verify
 C1. Route write-only path (OSER8). 
 C2. Route full DDR3 (OSER8+IDES8). 
-C3. Generate bitstream + flash + run ddr3_smoke.py.
+C3. Generate bitstream + flash + run scripts/ddr3_smoke.py.
 
 
 ## Phase B results (UPDATED)
@@ -140,7 +140,7 @@ This is the true, deepest wall: the timing analyzer at the heart of the
 
 ## Deliverables
 - Working .fs bitstream for ddr3_test_top via nextpnr-gowin
-- ddr3_smoke.py (already written) for on-board verification
+- scripts/ddr3_smoke.py (already written) for on-board verification
 - A reproducible nextpnr-gowin test case + patch PR to upstream
 
 ## Status

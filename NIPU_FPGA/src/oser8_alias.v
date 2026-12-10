@@ -30,7 +30,7 @@ module IDES8_MEM (
     // clock (the read strobe). The WADDR/RADDR pointers select the window.
     wire [7:0] raw_q;
     IDES8 ides8_alias (
-        .D(D), .FCLK(FCLK), .PCLK(FCLK), .RESET(RESET), .CALIB(CALIB),
+        .D(D), .FCLK(FCLK), .PCLK(PCLK), .RESET(RESET), .CALIB(CALIB),
         .Q0(raw_q[0]), .Q1(raw_q[1]), .Q2(raw_q[2]), .Q3(raw_q[3]),
         .Q4(raw_q[4]), .Q5(raw_q[5]), .Q6(raw_q[6]), .Q7(raw_q[7])
     );
