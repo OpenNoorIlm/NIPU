@@ -1,0 +1,16 @@
+{
+    "Device": "GW2A-18C",
+    "Files": [
+        {
+            "Path": "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v",
+            "Type": "verilog"
+        }
+    ],
+    "IncludePath": [
+    ],
+    "LoopLimit": 2000,
+    "ResultFile": "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/impl/temp/rtl_parser.result",
+    "Top": "dqs_test",
+    "VerilogStd": "verilog_2001",
+    "VhdlStd": "vhdl_93"
+}

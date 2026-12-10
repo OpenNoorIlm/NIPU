@@ -1,0 +1,31 @@
+Reading netlist file: "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/gwsynthesis/proj_test_05_in_WLOADN.vg"
+Parsing netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/gwsynthesis/proj_test_05_in_WLOADN.vg" completed
+Processing netlist completed
+Reading constraint file: "/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_05_in_WLOADN.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+WARN  (TA1132) :  'clk' was determined to be a clock but was not created.
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.power.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.pin.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.rpt.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.rpt.txt" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.tr.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/impl/pnr/proj_test_05_in_WLOADN.tr" completed
+Sun Nov 15 15:34:37 2026
+

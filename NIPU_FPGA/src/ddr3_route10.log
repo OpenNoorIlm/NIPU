@@ -1,0 +1,147 @@
+Info: Using uarch 'gowin' for device 'GW2A-LV18PG256C8/I7'
+
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:2, MUX2_LU7:0, MUX2_LUT6:0, MUX2_LUT5:30
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 103 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack GW JTAG...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0x842038e4
+
+Info: Device utilisation:
+Info: 	                 VCC:       1/      1   100%
+Info: 	                 IOB:      29/    207    14%
+Info: 	                LUT4:     443/  20736     2%
+Info: 	            IOLOGICI:      16/    384     4%
+Info: 	            IOLOGICO:      40/    384    10%
+Info: 	           MUX2_LUT5:      46/  10368     0%
+Info: 	           MUX2_LUT6:       8/   5184     0%
+Info: 	           MUX2_LUT7:       4/   2592     0%
+Info: 	           MUX2_LUT8:       2/   2592     0%
+Info: 	                 ALU:     150/  15552     0%
+Info: 	                 GND:       1/      1   100%
+Info: 	                 DFF:     193/  15552     1%
+Info: 	           RAM16SDP4:       0/    648     0%
+Info: 	               BSRAM:       0/     46     0%
+Info: 	              ALU54D:       0/     24     0%
+Info: 	     MULTADDALU18X18:       0/     24     0%
+Info: 	        MULTALU18X18:       0/     24     0%
+Info: 	        MULTALU36X18:       0/     24     0%
+Info: 	           MULT36X36:       0/     12     0%
+Info: 	           MULT18X18:       0/     48     0%
+Info: 	             MULT9X9:       0/     96     0%
+Info: 	              PADD18:       0/     48     0%
+Info: 	               PADD9:       0/     96     0%
+Info: 	                 GSR:       1/      1   100%
+Info: 	                 OSC:       0/      1     0%
+Info: 	                rPLL:       1/      2    50%
+Info: 	             GW_JTAG:       0/      1     0%
+Info: 	                BUFG:       3/     24    12%
+Info: 	                DQCE:       0/     24     0%
+Info: 	                 DCS:       0/      8     0%
+Info: 	               DHCEN:       0/     24     0%
+Info: 	              CLKDIV:       0/      8     0%
+Info: 	             CLKDIV2:       0/     16     0%
+
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 339 cells, random placement wirelen = 22294.
+Info:     at initial placer iter 0, wirelen = 1415
+Info:     at initial placer iter 1, wirelen = 1322
+Info:     at initial placer iter 2, wirelen = 1298
+Info:     at initial placer iter 3, wirelen = 1297
+Info: Running main analytical placer, max placement attempts per cell = 128018.
+Info:     at iteration #1, type ALL: wirelen solved = 1277, spread = 2695, legal = 3478; time = 0.02s
+Info:     at iteration #2, type ALL: wirelen solved = 1354, spread = 2656, legal = 3157; time = 0.02s
+Info:     at iteration #3, type ALL: wirelen solved = 1370, spread = 2344, legal = 2706; time = 0.02s
+Info:     at iteration #4, type ALL: wirelen solved = 1401, spread = 2309, legal = 2749; time = 0.02s
+Info:     at iteration #5, type ALL: wirelen solved = 1483, spread = 2340, legal = 2750; time = 0.02s
+Info:     at iteration #6, type ALL: wirelen solved = 1471, spread = 2211, legal = 2561; time = 0.02s
+Info:     at iteration #7, type ALL: wirelen solved = 1523, spread = 2331, legal = 2659; time = 0.02s
+Info:     at iteration #8, type ALL: wirelen solved = 1548, spread = 2341, legal = 2572; time = 0.02s
+Info:     at iteration #9, type ALL: wirelen solved = 1620, spread = 2512, legal = 2656; time = 0.02s
+Info:     at iteration #10, type ALL: wirelen solved = 1657, spread = 2473, legal = 2685; time = 0.02s
+Info:     at iteration #11, type ALL: wirelen solved = 1747, spread = 2589, legal = 2820; time = 0.02s
+Info: HeAP Placer Time: 0.50s
+Info:   of which solving equations: 0.14s
+Info:   of which spreading cells: 0.03s
+Info:   of which strict legalisation: 0.04s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 57, wirelen = 2561
+Info:   at iteration #5: temp = 0.000000, timing cost = 53, wirelen = 2209
+Info:   at iteration #8: temp = 0.000000, timing cost = 37, wirelen = 2166 
+Info: SA placement time 0.38s
+
+Info: Max frequency for clock 'clk_100m_buf': 210.75 MHz (PASS at 12.00 MHz)
+Info: Max frequency for clock  'u_pll.clkin': 159.11 MHz (PASS at 12.00 MHz)
+
+Info: Clock 'clk_400m_buf' has no interior paths
+
+Info: Max delay posedge clk_100m_buf -> posedge clk_400m_buf: 0.27 ns
+Info: Max delay posedge clk_100m_buf -> posedge u_pll.clkin : 2.63 ns
+Info: Max delay posedge clk_400m_buf -> posedge clk_100m_buf: 2.55 ns
+Info: Max delay posedge u_pll.clkin  -> posedge clk_100m_buf: 4.77 ns
+Info: Max delay posedge u_pll.clkin  -> posedge clk_400m_buf: 1.41 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [ 77048,  77349) |********* 
+Info: [ 77349,  77650) |********************** 
+Info: [ 77650,  77951) |*********** 
+Info: [ 77951,  78252) |**** 
+Info: [ 78252,  78553) |******** 
+Info: [ 78553,  78854) |*********** 
+Info: [ 78854,  79155) |****** 
+Info: [ 79155,  79456) |******************** 
+Info: [ 79456,  79757) |**************** 
+Info: [ 79757,  80058) |****************************************** 
+Info: [ 80058,  80359) |************* 
+Info: [ 80359,  80660) |************************* 
+Info: [ 80660,  80961) |************** 
+Info: [ 80961,  81262) |***************** 
+Info: [ 81262,  81563) |*************************** 
+Info: [ 81563,  81864) |************ 
+Info: [ 81864,  82165) |**** 
+Info: [ 82165,  82466) |****** 
+Info: [ 82466,  82767) |******** 
+Info: [ 82767,  83068) |*** 
+Info: Checksum: 0xe38e1930
+Info: Routing globals...
+Info:     'clk_400m_buf' net was routed.
+Info:     'clk_100m_buf' net was routed.
+Info:     'clk_400m_90_buf' net was routed.
+Info:     'u_pll.clkin' net was routed using global resources only.
+Info:     'u_ddr3.dq_oen[3]' is routed using segments.
+Info:     'u_ddr3.dq_oen[0]' is routed using segments.
+Info:     'pll_lock_LUT1_I0_F' is routed using segments.
+
+Info: Routing..
+Info: Setting up routing queue.

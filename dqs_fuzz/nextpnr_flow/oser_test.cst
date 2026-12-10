@@ -1,0 +1,4 @@
+IO_LOC "clk" A2;
+IO_LOC "fclk" A3;
+IO_LOC "q0" A4;
+IO_LOC "q1" A5;

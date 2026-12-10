@@ -1,0 +1,2234 @@
+{
+  "creator": "Next Generation Place and Route (Version 5e2718b)",
+  "modules": {
+    "top": {
+      "settings": {
+        "route": "00000000000000000000000000000001",
+        "router/tmg_ripup": "0 ",
+        "router1/useEstimate": "1 ",
+        "router1/fullCleanupReroute": "1 ",
+        "router1/cleanupReroute": "1 ",
+        "router1/maxIterCnt": "200",
+        "place": "00000000000000000000000000000001",
+        "placer1/startTemp": "1.000000",
+        "placer1/minBelsForGridPick": "64",
+        "placer1/netShareWeight": "0.000000",
+        "placer1/constraintWeight": "10.000000",
+        "placerHeap/cellPlacementTimeout": "8",
+        "placerHeap/noCtrlSet": "0 ",
+        "placerHeap/netShareWeight": "0.000000",
+        "placerHeap/parallelRefine": "0 ",
+        "pack": "00000000000000000000000000000001",
+        "synth": "00000000000000000000000000000001",
+        "frontend/top": "oen_route_test",
+        "placerHeap/timingWeight": "10 ",
+        "placerHeap/criticalityExponent": "2",
+        "placerHeap/beta": "0.900000",
+        "placerHeap/alpha": "0.100000",
+        "seed": "0011000101000001010110010010011001010011010110001001011110010011",
+        "arch.type": " ",
+        "arch.name": "himbaechel",
+        "router": "default",
+        "placer": "heap",
+        "auto_freq": "00000000000000000000000000000000",
+        "timing_driven": "00000000000000000000000000000001",
+        "target_freq": "12000000.000000",
+        "cst.filename": "oen_route_test.cst",
+        "packer.partno": "GW2A-LV18PG256C8/I7",
+        "packer.chipdb": "GW2A-18C",
+        "packer.arch": "himbaechel/gowin"
+      },
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "oen_route_test.v:3.1-20.10"
+      },
+      "ports": {
+        "dq": {
+          "direction": "inout",
+          "bits": [ 9548, 9591, 9596, 9601, 9606, 9611, 9616, 9621, 9626, 9631, 9561, 9566, 9571, 9576, 9581, 9586 ]
+        },
+        "oen": {
+          "direction": "input",
+          "bits": [ 9543 ]
+        },
+        "fclk": {
+          "direction": "input",
+          "bits": [ 9542 ]
+        },
+        "clk": {
+          "direction": "input",
+          "bits": [ 9540 ]
+        }
+      },
+      "cells": {
+        "GSR": {
+          "hide_name": 0,
+          "type": "GSR",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X50Y27/GSR"
+          },
+          "port_directions": {
+            "GSRI": "input"
+          },
+          "connections": {
+            "GSRI": [ 9663 ]
+          }
+        },
+        "G[0].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOLOGICBO",
+            "MAIN_CELL": "G[0].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[10].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X31Y54/IOLOGICBO",
+            "MAIN_CELL": "G[10].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[11].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X38Y54/IOLOGICBO",
+            "MAIN_CELL": "G[11].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[12].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X37Y54/IOLOGICBO",
+            "MAIN_CELL": "G[12].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[13].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X42Y54/IOLOGICBO",
+            "MAIN_CELL": "G[13].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[14].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X40Y54/IOLOGICBO",
+            "MAIN_CELL": "G[14].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[15].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X44Y54/IOLOGICBO",
+            "MAIN_CELL": "G[15].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[1].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X7Y54/IOLOGICBO",
+            "MAIN_CELL": "G[1].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[2].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X13Y54/IOLOGICBO",
+            "MAIN_CELL": "G[2].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[3].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X8Y54/IOLOGICAO",
+            "MAIN_CELL": "G[3].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[4].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X15Y54/IOLOGICBO",
+            "MAIN_CELL": "G[4].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[5].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X11Y54/IOLOGICBO",
+            "MAIN_CELL": "G[5].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[6].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X18Y54/IOLOGICBO",
+            "MAIN_CELL": "G[6].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[7].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X17Y54/IOLOGICBO",
+            "MAIN_CELL": "G[7].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[8].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X21Y54/IOLOGICBO",
+            "MAIN_CELL": "G[8].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "G[9].oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X19Y54/IOLOGICBO",
+            "MAIN_CELL": "G[9].oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9664 ],
+            "PCLK": [ 9555 ]
+          }
+        },
+        "oen_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X1Y54/IOBA",
+            "src": "oen_route_test.v:4.34-4.37",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9549 ],
+            "I": [ 9543 ]
+          }
+        },
+        "fclk_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X3Y54/IOBA",
+            "src": "oen_route_test.v:4.22-4.26",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9554 ],
+            "I": [ 9542 ]
+          }
+        },
+        "clk_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X12Y54/IOBB",
+            "src": "oen_route_test.v:4.11-4.14",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9555 ],
+            "I": [ 9540 ]
+          }
+        },
+        "G[9].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT0",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X19Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9633 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[9].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X19Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9631 ],
+            "I": [  ]
+          }
+        },
+        "G[8].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X21Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9628 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[8].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X21Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9626 ],
+            "I": [  ]
+          }
+        },
+        "G[7].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT0",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X17Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9623 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[7].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X17Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9621 ],
+            "I": [  ]
+          }
+        },
+        "G[6].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT0",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X18Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9618 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[6].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X18Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9616 ],
+            "I": [  ]
+          }
+        },
+        "G[5].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X11Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9613 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[5].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X11Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9611 ],
+            "I": [  ]
+          }
+        },
+        "G[4].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X15Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9608 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[4].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X15Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9606 ],
+            "I": [  ]
+          }
+        },
+        "G[3].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X8Y54/IOLOGICBO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9603 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[3].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X8Y54/IOBB",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9601 ],
+            "I": [  ]
+          }
+        },
+        "G[2].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X13Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9598 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[2].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X13Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9596 ],
+            "I": [  ]
+          }
+        },
+        "G[1].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X7Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9593 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[1].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X7Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9591 ],
+            "I": [  ]
+          }
+        },
+        "G[15].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X44Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9588 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[15].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X44Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9586 ],
+            "I": [  ]
+          }
+        },
+        "G[14].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X40Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9583 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[14].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X40Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9581 ],
+            "I": [  ]
+          }
+        },
+        "G[13].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X42Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9578 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[13].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X42Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9576 ],
+            "I": [  ]
+          }
+        },
+        "G[12].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X37Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9573 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[12].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X37Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9571 ],
+            "I": [  ]
+          }
+        },
+        "G[11].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X38Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9568 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[11].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X38Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9566 ],
+            "I": [  ]
+          }
+        },
+        "G[10].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT3",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X31Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9563 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[10].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X31Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9561 ],
+            "I": [  ]
+          }
+        },
+        "$PACKER_GND_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_GND",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/GND"
+          },
+          "port_directions": {
+            "G": "output"
+          },
+          "connections": {
+            "G": [ 9664 ]
+          }
+        },
+        "$PACKER_VCC_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_VCC",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/VCC"
+          },
+          "port_directions": {
+            "V": "output"
+          },
+          "connections": {
+            "V": [ 9663 ]
+          }
+        },
+        "G[0].oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT2",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOLOGICAO",
+            "src": "oen_route_test.v:11.15-16.35",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9664 ],
+            "Q1": [ 9556 ],
+            "Q0": [  ],
+            "PCLK": [ 9555 ],
+            "FCLK": [ 9554 ],
+            "D7": [ 9663 ],
+            "D6": [ 9664 ],
+            "D5": [ 9663 ],
+            "D4": [ 9664 ],
+            "D3": [ 9663 ],
+            "D2": [ 9664 ],
+            "D1": [ 9663 ],
+            "D0": [ 9664 ]
+          }
+        },
+        "G[0].iob": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOBA",
+            "src": "oen_route_test.v:5.18-5.20",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9549 ],
+            "IO": [ 9548 ],
+            "I": [  ]
+          }
+        }
+      },
+      "netnames": {
+        "clk_IBUF_I_O$gate_net$": {
+          "hide_name": 0,
+          "bits": [ 9718 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "fclk_IBUF_I_O$gate_net$": {
+          "hide_name": 0,
+          "bits": [ 9717 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "oen_IBUF_I_O$gate_net$": {
+          "hide_name": 0,
+          "bits": [ 9716 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "oen": {
+          "hide_name": 0,
+          "bits": [ 9543 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:4.34-4.37"
+          }
+        },
+        "fclk": {
+          "hide_name": 0,
+          "bits": [ 9542 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:4.22-4.26"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 9540 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:4.11-4.14"
+          }
+        },
+        "q1[9]": {
+          "hide_name": 0,
+          "bits": [ 9633 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[9]": {
+          "hide_name": 0,
+          "bits": [ 9631 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[15]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9658 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[8]": {
+          "hide_name": 0,
+          "bits": [ 9628 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[8]": {
+          "hide_name": 0,
+          "bits": [ 9626 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[14]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9657 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[7]": {
+          "hide_name": 0,
+          "bits": [ 9623 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[7]": {
+          "hide_name": 0,
+          "bits": [ 9621 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[13]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9656 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[6]": {
+          "hide_name": 0,
+          "bits": [ 9618 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[6]": {
+          "hide_name": 0,
+          "bits": [ 9616 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[12]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9655 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[5]": {
+          "hide_name": 0,
+          "bits": [ 9613 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[5]": {
+          "hide_name": 0,
+          "bits": [ 9611 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[11]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9654 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[4]": {
+          "hide_name": 0,
+          "bits": [ 9608 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[4]": {
+          "hide_name": 0,
+          "bits": [ 9606 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[10]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9653 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[3]": {
+          "hide_name": 0,
+          "bits": [ 9603 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[3]": {
+          "hide_name": 0,
+          "bits": [ 9601 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[9]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9652 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[2]": {
+          "hide_name": 0,
+          "bits": [ 9598 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[2]": {
+          "hide_name": 0,
+          "bits": [ 9596 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[8]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9651 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[1]": {
+          "hide_name": 0,
+          "bits": [ 9593 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[1]": {
+          "hide_name": 0,
+          "bits": [ 9591 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[7]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9650 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[15]": {
+          "hide_name": 0,
+          "bits": [ 9588 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[15]": {
+          "hide_name": 0,
+          "bits": [ 9586 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[6]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9649 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[14]": {
+          "hide_name": 0,
+          "bits": [ 9583 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[14]": {
+          "hide_name": 0,
+          "bits": [ 9581 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[5]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9648 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[13]": {
+          "hide_name": 0,
+          "bits": [ 9578 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[13]": {
+          "hide_name": 0,
+          "bits": [ 9576 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[4]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9647 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[12]": {
+          "hide_name": 0,
+          "bits": [ 9573 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[12]": {
+          "hide_name": 0,
+          "bits": [ 9571 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[3]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9646 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[11]": {
+          "hide_name": 0,
+          "bits": [ 9568 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[11]": {
+          "hide_name": 0,
+          "bits": [ 9566 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[2]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9645 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[10]": {
+          "hide_name": 0,
+          "bits": [ 9563 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "dq[10]": {
+          "hide_name": 0,
+          "bits": [ 9561 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[1]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9644 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "q1[0]": {
+          "hide_name": 0,
+          "bits": [ 9556 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+            "src": "oen_route_test.v:7.21-7.23"
+          }
+        },
+        "clk_IBUF_I_O": {
+          "hide_name": 0,
+          "bits": [ 9555 ] ,
+          "attributes": {
+            "SEG_WIRES_TO_ISOLATE": "X4Y36/LT00;X8Y36/LT00;X16Y36/LT00;X20Y36/LT00;X32Y36/LT00;X36Y36/LT00;X40Y36/LT00;X44Y36/LT00;",
+            "ROUTING": "X12Y54/Q6;;5;X12Y54/W830;X12Y54/W830/Q6;5;X4Y54/E130;X4Y54/E130/W838;5;X4Y54/A6;X4Y54/A6/E130;5;X32Y54/S210;X32Y54/S210/E814;5;X32Y54/A6;X32Y54/A6/S210;5;X20Y54/E830;X20Y54/E830/E838;5;X28Y54/E830;X28Y54/E830/E838;5;X36Y54/E130;X36Y54/E130/E838;5;X36Y54/A6;X36Y54/A6/E130;5;X28Y54/E800;X28Y54/E800/E808;5;X36Y54/E810;X36Y54/E810/E808;5;X40Y54/S210;X40Y54/S210/E814;5;X40Y54/A6;X40Y54/A6/S210;5;X20Y54/E800;X20Y54/E800/E838;5;X28Y54/E810;X28Y54/E810/E808;5;X36Y54/E820;X36Y54/E820/E818;5;X44Y54/E130;X44Y54/E130/E828;5;X44Y54/A6;X44Y54/A6/E130;5;X10Y54/W270;X10Y54/W270/W262;5;X8Y54/A6;X8Y54/A6/W272;5;X13Y54/CLK0;X13Y54/CLK0/X03;5;X14Y54/E270;X14Y54/E270/E262;5;X16Y54/A6;X16Y54/A6/E272;5;X11Y54/CLK0;X11Y54/CLK0/X03;5;X12Y54/E830;X12Y54/E830/Q6;5;X20Y54/E130;X20Y54/E130/E838;5;X20Y54/A6;X20Y54/A6/E130;5;X12Y54/W260;X12Y54/W260/Q6;5;X11Y54/X03;X11Y54/X03/W261;5;X11Y54/CLK1;X11Y54/CLK1/X03;5;X12Y54/E260;X12Y54/E260/Q6;5;X13Y54/X03;X13Y54/X03/E261;5;X13Y54/CLK1;X13Y54/CLK1/X03;5;X6Y54/CLK1;X6Y54/CLK1/X02;5;X31Y54/CLK1;X31Y54/CLK1/X02;5;X38Y54/CLK1;X38Y54/CLK1/X02;5;X37Y54/CLK1;X37Y54/CLK1/X02;5;X42Y54/CLK1;X42Y54/CLK1/X02;5;X40Y54/CLK1;X40Y54/CLK1/X02;5;X44Y54/CLK1;X44Y54/CLK1/X02;5;X7Y54/CLK1;X7Y54/CLK1/X02;5;X8Y54/CLK0;X8Y54/CLK0/X01;5;X15Y54/CLK1;X15Y54/CLK1/X02;5;X18Y54/CLK1;X18Y54/CLK1/X02;5;X17Y54/CLK1;X17Y54/CLK1/X02;5;X21Y54/CLK1;X21Y54/CLK1/X02;5;X19Y54/CLK1;X19Y54/CLK1/X02;5;X19Y54/S230;X19Y54/S230/LB31;5;X19Y54/X02;X19Y54/X02/N231;5;X19Y54/CLK0;X19Y54/CLK0/X02;5;X20Y36/LT00;X20Y54/LT02/A6;5;X20Y54/LBO0;X20Y54/LBO0/LT01;5;X21Y54/S230;X21Y54/S230/LB31;5;X21Y54/X02;X21Y54/X02/N231;5;X21Y54/CLK0;X21Y54/CLK0/X02;5;X17Y54/S230;X17Y54/S230/LB31;5;X17Y54/X02;X17Y54/X02/N231;5;X17Y54/CLK0;X17Y54/CLK0/X02;5;X18Y54/S230;X18Y54/S230/LB31;5;X18Y54/X02;X18Y54/X02/N231;5;X18Y54/CLK0;X18Y54/CLK0/X02;5;X16Y36/LT00;X16Y54/LT02/A6;5;X16Y54/LBO0;X16Y54/LBO0/LT01;5;X15Y54/S230;X15Y54/S230/LB31;5;X15Y54/X02;X15Y54/X02/N231;5;X15Y54/CLK0;X15Y54/CLK0/X02;5;X10Y54/E230;X10Y54/E230/LB31;5;X12Y54/W800;X12Y54/W800/E232;5;X8Y54/S200;X8Y54/S200/W804;5;X8Y54/X01;X8Y54/X01/N201;5;X8Y54/CLK1;X8Y54/CLK1/X01;5;X8Y36/LT00;X8Y54/LT02/A6;5;X8Y54/LBO0;X8Y54/LBO0/LT01;5;X7Y54/S230;X7Y54/S230/LB31;5;X7Y54/X02;X7Y54/X02/N231;5;X7Y54/CLK0;X7Y54/CLK0/X02;5;X44Y36/LT00;X44Y54/LT02/A6;5;X44Y54/LBO0;X44Y54/LBO0/LT01;5;X44Y54/S230;X44Y54/S230/LB31;5;X44Y54/X02;X44Y54/X02/N231;5;X44Y54/CLK0;X44Y54/CLK0/X02;5;X40Y54/S230;X40Y54/S230/LB31;5;X40Y54/X02;X40Y54/X02/N231;5;X40Y54/CLK0;X40Y54/CLK0/X02;5;X40Y36/LT00;X40Y54/LT02/A6;5;X40Y54/LBO0;X40Y54/LBO0/LT01;5;X42Y54/S230;X42Y54/S230/LB31;5;X42Y54/X02;X42Y54/X02/N231;5;X42Y54/CLK0;X42Y54/CLK0/X02;5;X37Y54/S230;X37Y54/S230/LB31;5;X37Y54/X02;X37Y54/X02/N231;5;X37Y54/CLK0;X37Y54/CLK0/X02;5;X36Y36/LT00;X36Y54/LT02/A6;5;X36Y54/LBO0;X36Y54/LBO0/LT01;5;X38Y54/S230;X38Y54/S230/LB31;5;X38Y54/X02;X38Y54/X02/N231;5;X38Y54/CLK0;X38Y54/CLK0/X02;5;X32Y36/LT00;X32Y54/LT02/A6;5;X32Y54/LBO0;X32Y54/LBO0/LT01;5;X31Y54/S230;X31Y54/S230/LB31;5;X31Y54/X02;X31Y54/X02/N231;5;X31Y54/CLK0;X31Y54/CLK0/X02;5;X4Y36/LT00;X4Y54/LT02/A6;5;X4Y54/LBO0;X4Y54/LBO0/LT01;5;X6Y54/S230;X6Y54/S230/LB31;5;X6Y54/X02;X6Y54/X02/N231;5;X6Y54/CLK0;X6Y54/CLK0/X02;5"
+          }
+        },
+        "fclk_IBUF_I_O": {
+          "hide_name": 0,
+          "bits": [ 9554 ] ,
+          "attributes": {
+            "SEG_WIRES_TO_ISOLATE": "X6Y36/LT00;X10Y36/LT00;X14Y36/LT00;X18Y36/LT00;X22Y36/LT00;X30Y36/LT00;X38Y36/LT00;X42Y36/LT00;",
+            "ROUTING": "X3Y54/F6;;5;X3Y54/E260;X3Y54/E260/F6;5;X5Y54/E270;X5Y54/E270/E262;5;X6Y54/A6;X6Y54/A6/E271;5;X11Y54/E830;X11Y54/E830/E838;5;X19Y54/E830;X19Y54/E830/E838;5;X27Y54/E250;X27Y54/E250/E838;5;X29Y54/E250;X29Y54/E250/E252;5;X30Y54/A6;X30Y54/A6/E251;5;X3Y54/E830;X3Y54/E830/F6;5;X11Y54/E800;X11Y54/E800/E838;5;X19Y54/W130;X19Y54/W130/E808;5;X18Y54/A6;X18Y54/A6/W131;5;X19Y54/FCLKA;X19Y54/FCLKA/HCLK_OUT0;5;X21Y54/FCLKA;X21Y54/FCLKA/HCLK_OUT2;5;X17Y54/FCLKA;X17Y54/FCLKA/HCLK_OUT0;5;X18Y36/LT00;X18Y54/LT02/A6;5;X18Y54/LBO0;X18Y54/LBO0/LT01;5;X20Y54/E210;X20Y54/E210/LB11;5;X22Y54/E210;X22Y54/E210/E212;5;X24Y54/E240;X24Y54/E240/E212;5;X26Y54/CLK2;X26Y54/CLK2/E242;5;X27Y54/HCLK_IN0;X27Y54/HCLK_IN0/BBDHCLK0;5;X27Y54/HCLK0_SECT0_IN;X27Y54/HCLK0_SECT0_IN/HCLK_IN0;5;X27Y54/HCLK0_SECT0_MUX2;X27Y54/HCLK0_SECT0_MUX2/HCLK0_SECT0_IN;5;X1Y54/HCLK_OUT0;X27Y54/HCLK_OUT0/HCLK0_SECT0_MUX2;5;X18Y54/FCLKA;X18Y54/FCLKA/HCLK_OUT0;5;X11Y54/FCLKA;X11Y54/FCLKA/HCLK_OUT2;5;X15Y54/FCLKA;X15Y54/FCLKA/HCLK_OUT2;5;X8Y54/FCLKB;X8Y54/FCLKB/HCLK_OUT2;5;X13Y54/FCLKA;X13Y54/FCLKA/HCLK_OUT2;5;X7Y54/FCLKA;X7Y54/FCLKA/HCLK_OUT2;5;X44Y54/FCLKA;X44Y54/FCLKA/HCLK_OUT3;5;X40Y54/FCLKA;X40Y54/FCLKA/HCLK_OUT3;5;X42Y54/FCLKA;X42Y54/FCLKA/HCLK_OUT3;5;X37Y54/FCLKA;X37Y54/FCLKA/HCLK_OUT3;5;X38Y54/FCLKA;X38Y54/FCLKA/HCLK_OUT3;5;X30Y36/LT00;X30Y54/LT02/A6;5;X30Y54/LBO0;X30Y54/LBO0/LT01;5;X29Y54/CLK2;X29Y54/CLK2/LB11;5;X28Y54/HCLK_IN3;X28Y54/HCLK_IN3/BBDHCLK3;5;X28Y54/HCLK1_SECT1_IN;X28Y54/HCLK1_SECT1_IN/HCLK_IN3;5;X28Y54/HCLK1_SECT1_MUX2;X28Y54/HCLK1_SECT1_MUX2/HCLK1_SECT1_IN;5;X27Y54/HCLK_OUT3;X28Y54/HCLK_OUT3/HCLK1_SECT1_MUX2;5;X31Y54/FCLKA;X31Y54/FCLKA/HCLK_OUT3;5;X6Y36/LT00;X6Y54/LT02/A6;5;X6Y54/LBO0;X6Y54/LBO0/LT01;5;X8Y54/E210;X8Y54/E210/LB11;5;X10Y54/E810;X10Y54/E810/E212;5;X18Y54/E820;X18Y54/E820/E818;5;X26Y54/E240;X26Y54/E240/E828;5;X27Y54/CLK2;X27Y54/CLK2/E241;5;X28Y54/HCLK_IN2;X28Y54/HCLK_IN2/BBDHCLK1;5;X28Y54/HCLK1_SECT0_IN;X28Y54/HCLK1_SECT0_IN/HCLK_IN2;5;X28Y54/HCLK1_SECT0_MUX2;X28Y54/HCLK1_SECT0_MUX2/HCLK1_SECT0_IN;5;X1Y54/HCLK_OUT2;X28Y54/HCLK_OUT2/HCLK1_SECT0_MUX2;5;X6Y54/FCLKA;X6Y54/FCLKA/HCLK_OUT2;5"
+          }
+        },
+        "$PACKER_GND": {
+          "hide_name": 1,
+          "bits": [ 9664 ] ,
+          "attributes": {
+            "ROUTING": "X15Y54/A2;X15Y54/A2/N210;1;X15Y54/N210;X15Y54/N210/VSS;1;X13Y54/LSR0;X13Y54/LSR0/E211;1;X12Y54/E210;X12Y54/E210/VSS;1;X18Y54/C1;X18Y54/C1/W262;1;X20Y54/W260;X20Y54/W260/VSS;1;X18Y54/D1;X18Y54/D1/S260;1;X18Y54/S260;X18Y54/S260/VSS;1;X31Y54/LSR0;X31Y54/LSR0/S272;1;X31Y52/S270;X31Y52/S270/VSS;1;X31Y52/VSS;;1;X42Y54/LSR0;X42Y54/LSR0/E212;1;X40Y54/E210;X40Y54/E210/VSS;1;X8Y54/LSR1;X8Y54/LSR1/S272;1;X8Y52/S270;X8Y52/S270/VSS;1;X11Y54/D1;X11Y54/D1/S260;1;X11Y54/S260;X11Y54/S260/VSS;1;X37Y54/LSR1;X37Y54/LSR1/E212;1;X35Y54/E210;X35Y54/E210/VSS;1;X44Y54/LSR0;X44Y54/LSR0/W212;1;X46Y54/W210;X46Y54/W210/VSS;1;X37Y54/D1;X37Y54/D1/X06;1;X37Y54/X06;X37Y54/X06/N212;1;X37Y53/S210;X37Y53/S210/VSS;1;X37Y53/VSS;;1;X21Y54/LSR0;X21Y54/LSR0/S271;1;X21Y53/S270;X21Y53/S270/VSS;1;X21Y53/VSS;;1;X8Y54/A0;X8Y54/A0/E252;1;X6Y54/E250;X6Y54/E250/VSS;1;X7Y54/A2;X7Y54/A2/W272;1;X9Y54/W270;X9Y54/W270/VSS;1;X21Y54/C1;X21Y54/C1/W230;1;X21Y54/W230;X21Y54/W230/VSS;1;X38Y54/D1;X38Y54/D1/E270;1;X38Y54/E270;X38Y54/E270/VSS;1;X21Y54/D1;X21Y54/D1/X06;1;X21Y54/X06;X21Y54/X06/S252;1;X21Y52/S250;X21Y52/S250/VSS;1;X21Y52/VSS;;1;X19Y54/A0;X19Y54/A0/E251;1;X18Y54/E250;X18Y54/E250/VSS;1;X18Y54/LSR0;X18Y54/LSR0/E211;1;X17Y54/E210;X17Y54/E210/VSS;1;X8Y54/D1;X8Y54/D1/S260;1;X8Y54/S260;X8Y54/S260/VSS;1;X17Y54/LSR0;X17Y54/LSR0/W211;1;X18Y54/W210;X18Y54/W210/VSS;1;X7Y54/LSR0;X7Y54/LSR0/E211;1;X6Y54/E210;X6Y54/E210/VSS;1;X17Y54/A2;X17Y54/A2/S251;1;X17Y53/S250;X17Y53/S250/VSS;1;X31Y54/A0;X31Y54/A0/W251;1;X32Y54/W250;X32Y54/W250/VSS;1;X32Y54/VSS;;1;X21Y54/LSR1;X21Y54/LSR1/W212;1;X23Y54/W210;X23Y54/W210/VSS;1;X23Y54/VSS;;1;X44Y54/D1;X44Y54/D1/X08;1;X44Y54/X08;X44Y54/X08/W252;1;X46Y54/W250;X46Y54/W250/VSS;1;X46Y54/VSS;;1;X13Y54/D1;X13Y54/D1/S260;1;X13Y54/S260;X13Y54/S260/VSS;1;X42Y54/C1;X42Y54/C1/W262;1;X44Y54/W260;X44Y54/W260/VSS;1;X40Y54/LSR0;X40Y54/LSR0/W212;1;X42Y54/W210;X42Y54/W210/VSS;1;X38Y54/LSR0;X38Y54/LSR0/W211;1;X39Y54/W210;X39Y54/W210/VSS;1;X19Y54/A2;X19Y54/A2/S252;1;X19Y52/S250;X19Y52/S250/VSS;1;X19Y52/VSS;;1;X40Y54/LSR1;X40Y54/LSR1/W211;1;X41Y54/W210;X41Y54/W210/VSS;1;X41Y54/VSS;;1;X38Y54/A0;X38Y54/A0/W272;1;X40Y54/W270;X40Y54/W270/VSS;1;X8Y54/B4;X8Y54/B4/S271;1;X8Y53/S270;X8Y53/S270/VSS;1;X8Y53/VSS;;1;X8Y54/C3;X8Y54/C3/X04;1;X8Y54/X04;X8Y54/X04/S212;1;X8Y52/S210;X8Y52/S210/VSS;1;X8Y52/VSS;;1;X6Y54/LSR0;X6Y54/LSR0/E212;1;X4Y54/E210;X4Y54/E210/VSS;1;X13Y54/C1;X13Y54/C1/W261;1;X14Y54/W260;X14Y54/W260/VSS;1;X14Y54/VSS;;1;X17Y54/D1;X17Y54/D1/S260;1;X17Y54/S260;X17Y54/S260/VSS;1;X11Y54/LSR1;X11Y54/LSR1/S271;1;X11Y53/S270;X11Y53/S270/VSS;1;X11Y53/VSS;;1;X40Y54/A0;X40Y54/A0/S252;1;X40Y52/S250;X40Y52/S250/VSS;1;X40Y52/VSS;;1;X13Y54/LSR1;X13Y54/LSR1/X06;1;X13Y54/X06;X13Y54/X06/S251;1;X13Y53/S250;X13Y53/S250/VSS;1;X13Y53/VSS;;1;X7Y54/A0;X7Y54/A0/S251;1;X7Y53/S250;X7Y53/S250/VSS;1;X7Y53/VSS;;1;X17Y54/C1;X17Y54/C1/W261;1;X18Y54/W260;X18Y54/W260/VSS;1;X37Y54/C1;X37Y54/C1/E262;1;X35Y54/E260;X35Y54/E260/VSS;1;X35Y54/VSS;;1;X7Y54/C1;X7Y54/C1/W261;1;X8Y54/W260;X8Y54/W260/VSS;1;X18Y54/A2;X18Y54/A2/S271;1;X18Y53/S270;X18Y53/S270/VSS;1;X18Y53/VSS;;1;X42Y54/A2;X42Y54/A2/S252;1;X42Y52/S250;X42Y52/S250/VSS;1;X42Y52/VSS;;1;X44Y54/LSR1;X44Y54/LSR1/S271;1;X44Y53/S270;X44Y53/S270/VSS;1;X44Y53/VSS;;1;X8Y54/LSR0;X8Y54/LSR0/E272;1;X6Y54/E270;X6Y54/E270/VSS;1;X6Y54/VSS;;1;X11Y54/A2;X11Y54/A2/S272;1;X11Y52/S270;X11Y52/S270/VSS;1;X11Y52/VSS;;1;X15Y54/C1;X15Y54/C1/W262;1;X17Y54/W260;X17Y54/W260/VSS;1;X17Y54/VSS;;1;X44Y54/A2;X44Y54/A2/S252;1;X44Y52/S250;X44Y52/S250/VSS;1;X44Y52/VSS;;1;X15Y54/LSR0;X15Y54/LSR0/S271;1;X15Y53/S270;X15Y53/S270/VSS;1;X15Y53/VSS;;1;X17Y54/A0;X17Y54/A0/S272;1;X17Y52/S270;X17Y52/S270/VSS;1;X17Y52/VSS;;1;X31Y54/A2;X31Y54/A2/S271;1;X31Y53/S270;X31Y53/S270/VSS;1;X31Y53/VSS;;1;X13Y54/A2;X13Y54/A2/X02;1;X13Y54/X02;X13Y54/X02/E212;1;X11Y54/E210;X11Y54/E210/VSS;1;X11Y54/VSS;;1;X13Y54/A0;X13Y54/A0/S272;1;X13Y52/S270;X13Y52/S270/VSS;1;X13Y52/VSS;;1;X42Y54/A0;X42Y54/A0/N251;1;X42Y54/S250;X42Y54/S250/VSS;1;X42Y54/VSS;;1;X7Y54/D1;X7Y54/D1/X06;1;X7Y54/X06;X7Y54/X06/W211;1;X8Y54/W210;X8Y54/W210/VSS;1;X8Y54/VSS;;1;X21Y54/A2;X21Y54/A2/W271;1;X22Y54/W270;X22Y54/W270/VSS;1;X22Y54/VSS;;1;X31Y54/D1;X31Y54/D1/E270;1;X31Y54/E270;X31Y54/E270/VSS;1;X31Y54/VSS;;1;X40Y54/D1;X40Y54/D1/X03;1;X40Y54/X03;X40Y54/X03/E262;1;X38Y54/E260;X38Y54/E260/VSS;1;X38Y54/VSS;;1;X11Y54/C1;X11Y54/C1/X02;1;X11Y54/X02;X11Y54/X02/E212;1;X9Y54/E210;X9Y54/E210/VSS;1;X9Y54/VSS;;1;X37Y54/LSR0;X37Y54/LSR0/S272;1;X37Y52/S270;X37Y52/S270/VSS;1;X37Y52/VSS;;1;X18Y54/A0;X18Y54/A0/E252;1;X16Y54/E250;X16Y54/E250/VSS;1;X16Y54/VSS;;1;X38Y54/C1;X38Y54/C1/W261;1;X39Y54/W260;X39Y54/W260/VSS;1;X39Y54/VSS;;1;X15Y54/LSR1;X15Y54/LSR1/S272;1;X15Y52/S270;X15Y52/S270/VSS;1;X15Y52/VSS;;1;X19Y54/LSR1;X19Y54/LSR1/W211;1;X20Y54/W210;X20Y54/W210/VSS;1;X20Y54/VSS;;1;X15Y54/D1;X15Y54/D1/S260;1;X15Y54/S260;X15Y54/S260/VSS;1;X15Y54/VSS;;1;X11Y54/LSR0;X11Y54/LSR0/E211;1;X10Y54/E210;X10Y54/E210/VSS;1;X10Y54/VSS;;1;X42Y54/D1;X42Y54/D1/X06;1;X42Y54/X06;X42Y54/X06/W211;1;X43Y54/W210;X43Y54/W210/VSS;1;X43Y54/VSS;;1;X17Y54/LSR1;X17Y54/LSR1/S271;1;X17Y53/S270;X17Y53/S270/VSS;1;X17Y53/VSS;;1;X11Y54/A0;X11Y54/A0/W251;1;X12Y54/W250;X12Y54/W250/VSS;1;X12Y54/VSS;;1;X38Y54/A2;X38Y54/A2/S252;1;X38Y52/S250;X38Y52/S250/VSS;1;X38Y52/VSS;;1;X15Y54/A0;X15Y54/A0/E272;1;X13Y54/E270;X13Y54/E270/VSS;1;X13Y54/VSS;;1;X6Y54/A2;X6Y54/A2/S272;1;X6Y52/S270;X6Y52/S270/VSS;1;X6Y52/VSS;;1;X18Y54/LSR1;X18Y54/LSR1/S272;1;X18Y52/S270;X18Y52/S270/VSS;1;X18Y52/VSS;;1;X31Y54/LSR1;X31Y54/LSR1/E211;1;X30Y54/E210;X30Y54/E210/VSS;1;X30Y54/VSS;;1;X37Y54/A2;X37Y54/A2/E251;1;X36Y54/E250;X36Y54/E250/VSS;1;X36Y54/VSS;;1;X7Y54/LSR1;X7Y54/LSR1/S272;1;X7Y52/S270;X7Y52/S270/VSS;1;X7Y52/VSS;;1;X38Y54/LSR1;X38Y54/LSR1/S271;1;X38Y53/S270;X38Y53/S270/VSS;1;X38Y53/VSS;;1;X37Y54/A0;X37Y54/A0/N271;1;X37Y54/S270;X37Y54/S270/VSS;1;X37Y54/VSS;;1;X19Y54/C1;X19Y54/C1/E261;1;X18Y54/E260;X18Y54/E260/VSS;1;X18Y54/VSS;;1;X19Y54/LSR0;X19Y54/LSR0/S271;1;X19Y53/S270;X19Y53/S270/VSS;1;X19Y53/VSS;;1;X6Y54/A0;X6Y54/A0/S271;1;X6Y53/S270;X6Y53/S270/VSS;1;X6Y53/VSS;;1;X44Y54/C1;X44Y54/C1/N261;1;X44Y54/S260;X44Y54/S260/VSS;1;X44Y54/VSS;;1;X40Y54/A2;X40Y54/A2/S271;1;X40Y53/S270;X40Y53/S270/VSS;1;X40Y53/VSS;;1;X40Y54/C1;X40Y54/C1/N261;1;X40Y54/S260;X40Y54/S260/VSS;1;X40Y54/VSS;;1;X42Y54/LSR1;X42Y54/LSR1/S271;1;X42Y53/S270;X42Y53/S270/VSS;1;X42Y53/VSS;;1;X21Y54/A0;X21Y54/A0/N271;1;X21Y54/S270;X21Y54/S270/VSS;1;X21Y54/VSS;;1;X44Y54/A0;X44Y54/A0/W271;1;X45Y54/W270;X45Y54/W270/VSS;1;X45Y54/VSS;;1;X6Y54/D1;X6Y54/D1/X03;1;X6Y54/X03;X6Y54/X03/E261;1;X5Y54/E260;X5Y54/E260/VSS;1;X5Y54/VSS;;1;X19Y54/D1;X19Y54/D1/S260;1;X19Y54/S260;X19Y54/S260/VSS;1;X19Y54/VSS;;1;X6Y54/C1;X6Y54/C1/W261;1;X7Y54/W260;X7Y54/W260/VSS;1;X7Y54/VSS;;1;X31Y54/C1;X31Y54/C1/E262;1;X29Y54/E260;X29Y54/E260/VSS;1;X29Y54/VSS;;1;X6Y54/LSR1;X6Y54/LSR1/E272;1;X4Y54/E270;X4Y54/E270/VSS;1;X4Y54/VSS;;1"
+          }
+        },
+        "$PACKER_VCC": {
+          "hide_name": 1,
+          "bits": [ 9663 ] ,
+          "attributes": {
+            "ROUTING": "X42Y54/C0;X42Y54/C0/S261;1;X42Y53/S260;X42Y53/S260/VCC;1;X21Y54/A1;X21Y54/A1/S272;1;X21Y52/S270;X21Y52/S270/VCC;1;X21Y52/VCC;;1;X18Y54/A1;X18Y54/A1/X03;1;X18Y54/X03;X18Y54/X03/S242;1;X18Y52/S240;X18Y52/S240/VCC;1;X18Y52/VCC;;1;X8Y54/C2;X8Y54/C2/S261;1;X8Y53/S260;X8Y53/S260/VCC;1;X8Y53/VCC;;1;X11Y54/D0;X11Y54/D0/S221;1;X11Y53/S220;X11Y53/S220/VCC;1;X37Y54/C0;X37Y54/C0/E241;1;X36Y54/E240;X36Y54/E240/VCC;1;X36Y54/VCC;;1;X44Y54/C0;X44Y54/C0/E261;1;X43Y54/E260;X43Y54/E260/VCC;1;X43Y54/VCC;;1;X7Y54/D0;X7Y54/D0/S201;1;X7Y53/S200;X7Y53/S200/VCC;1;X7Y53/VCC;;1;X19Y54/A1;X19Y54/A1/E271;1;X18Y54/E270;X18Y54/E270/VCC;1;X18Y54/VCC;;1;X40Y54/A3;X40Y54/A3/X07;1;X40Y54/X07;X40Y54/X07/S221;1;X40Y53/S220;X40Y53/S220/VCC;1;X40Y53/VCC;;1;X11Y54/A1;X11Y54/A1/E251;1;X10Y54/E250;X10Y54/E250/VCC;1;X21Y54/A3;X21Y54/A3/X05;1;X21Y54/X05;X21Y54/X05/W221;1;X22Y54/W220;X22Y54/W220/VCC;1;X22Y54/VCC;;1;X37Y54/A3;X37Y54/A3/X07;1;X37Y54/X07;X37Y54/X07/S242;1;X37Y52/S240;X37Y52/S240/VCC;1;X37Y52/VCC;;1;X42Y54/A1;X42Y54/A1/S272;1;X42Y52/S270;X42Y52/S270/VCC;1;X42Y52/VCC;;1;X7Y54/C0;X7Y54/C0/S262;1;X7Y52/S260;X7Y52/S260/VCC;1;X7Y52/VCC;;1;X13Y54/C0;X13Y54/C0/E241;1;X12Y54/E240;X12Y54/E240/VCC;1;X12Y54/VCC;;1;X38Y54/A1;X38Y54/A1/W271;1;X39Y54/W270;X39Y54/W270/VCC;1;X39Y54/VCC;;1;X38Y54/C0;X38Y54/C0/S261;1;X38Y53/S260;X38Y53/S260/VCC;1;X38Y53/VCC;;1;X21Y54/C0;X21Y54/C0/S261;1;X21Y53/S260;X21Y53/S260/VCC;1;X21Y53/VCC;;1;X18Y54/D0;X18Y54/D0/W222;1;X20Y54/W220;X20Y54/W220/VCC;1;X20Y54/VCC;;1;X15Y54/A3;X15Y54/A3/X05;1;X15Y54/X05;X15Y54/X05/S241;1;X15Y53/S240;X15Y53/S240/VCC;1;X15Y53/VCC;;1;X8Y54/A1;X8Y54/A1/W252;1;X10Y54/W250;X10Y54/W250/VCC;1;X10Y54/VCC;;1;X44Y54/A3;X44Y54/A3/W272;1;X46Y54/W270;X46Y54/W270/VCC;1;X46Y54/VCC;;1;X6Y54/A1;X6Y54/A1/X01;1;X6Y54/X01;X6Y54/X01/E222;1;X4Y54/E220;X4Y54/E220/VCC;1;X4Y54/VCC;;1;X13Y54/D0;X13Y54/D0/S222;1;X13Y52/S220;X13Y52/S220/VCC;1;X13Y52/VCC;;1;X8Y54/D0;X8Y54/D0/W221;1;X9Y54/W220;X9Y54/W220/VCC;1;X9Y54/VCC;;1;X31Y54/A1;X31Y54/A1/W271;1;X32Y54/W270;X32Y54/W270/VCC;1;X32Y54/VCC;;1;X11Y54/A3;X11Y54/A3/X05;1;X11Y54/X05;X11Y54/X05/S202;1;X11Y52/S200;X11Y52/S200/VCC;1;X11Y52/VCC;;1;X11Y54/C0;X11Y54/C0/S261;1;X11Y53/S260;X11Y53/S260/VCC;1;X11Y53/VCC;;1;X31Y54/A3;X31Y54/A3/X05;1;X31Y54/X05;X31Y54/X05/N202;1;X31Y53/S200;X31Y53/S200/VCC;1;X31Y53/VCC;;1;X15Y54/A1;X15Y54/A1/X01;1;X15Y54/X01;X15Y54/X01/S262;1;X15Y52/S260;X15Y52/S260/VCC;1;X15Y52/VCC;;1;X50Y27/C4;X50Y27/C4/E262;1;X48Y27/E260;X48Y27/E260/VCC;1;X48Y27/VCC;;1;X8Y54/B5;X8Y54/B5/X03;1;X8Y54/X03;X8Y54/X03/E262;1;X6Y54/E260;X6Y54/E260/VCC;1;X6Y54/VCC;;1;X21Y54/D0;X21Y54/D0/W222;1;X23Y54/W220;X23Y54/W220/VCC;1;X23Y54/VCC;;1;X18Y54/C0;X18Y54/C0/E242;1;X16Y54/E240;X16Y54/E240/VCC;1;X16Y54/VCC;;1;X42Y54/A3;X42Y54/A3/X05;1;X42Y54/X05;X42Y54/X05/N222;1;X42Y53/S220;X42Y53/S220/VCC;1;X42Y53/VCC;;1;X7Y54/A3;X7Y54/A3/E200;1;X7Y54/E200;X7Y54/E200/VCC;1;X7Y54/VCC;;1;X7Y54/A1;X7Y54/A1/X03;1;X7Y54/X03;X7Y54/X03/E242;1;X5Y54/E240;X5Y54/E240/VCC;1;X5Y54/VCC;;1;X38Y54/D0;X38Y54/D0/E221;1;X37Y54/E220;X37Y54/E220/VCC;1;X37Y54/VCC;;1;X6Y54/C0;X6Y54/C0/S242;1;X6Y52/S240;X6Y52/S240/VCC;1;X6Y52/VCC;;1;X42Y54/D0;X42Y54/D0/W222;1;X44Y54/W220;X44Y54/W220/VCC;1;X44Y54/VCC;;1;X19Y54/D0;X19Y54/D0/S222;1;X19Y52/S220;X19Y52/S220/VCC;1;X19Y52/VCC;;1;X37Y54/D0;X37Y54/D0/E202;1;X35Y54/E200;X35Y54/E200/VCC;1;X35Y54/VCC;;1;X31Y54/D0;X31Y54/D0/E221;1;X30Y54/E220;X30Y54/E220/VCC;1;X30Y54/VCC;;1;X19Y54/A3;X19Y54/A3/X07;1;X19Y54/X07;X19Y54/X07/S221;1;X19Y53/S220;X19Y53/S220/VCC;1;X19Y53/VCC;;1;X17Y54/A1;X17Y54/A1/E272;1;X15Y54/E270;X15Y54/E270/VCC;1;X15Y54/VCC;;1;X13Y54/A3;X13Y54/A3/S271;1;X13Y53/S270;X13Y53/S270/VCC;1;X13Y53/VCC;;1;X40Y54/C0;X40Y54/C0/W241;1;X41Y54/W240;X41Y54/W240/VCC;1;X41Y54/VCC;;1;X38Y54/A3;X38Y54/A3/S272;1;X38Y52/S270;X38Y52/S270/VCC;1;X38Y52/VCC;;1;X19Y54/C0;X19Y54/C0/W242;1;X21Y54/W240;X21Y54/W240/VCC;1;X21Y54/VCC;;1;X44Y54/A1;X44Y54/A1/S272;1;X44Y52/S270;X44Y52/S270/VCC;1;X44Y52/VCC;;1;X15Y54/C0;X15Y54/C0/E261;1;X14Y54/E260;X14Y54/E260/VCC;1;X14Y54/VCC;;1;X44Y54/D0;X44Y54/D0/W201;1;X45Y54/W200;X45Y54/W200/VCC;1;X45Y54/VCC;;1;X13Y54/A1;X13Y54/A1/E272;1;X11Y54/E270;X11Y54/E270/VCC;1;X11Y54/VCC;;1;X17Y54/D0;X17Y54/D0/S222;1;X17Y52/S220;X17Y52/S220/VCC;1;X17Y52/VCC;;1;X15Y54/D0;X15Y54/D0/E202;1;X13Y54/E200;X13Y54/E200/VCC;1;X13Y54/VCC;;1;X17Y54/A3;X17Y54/A3/W272;1;X19Y54/W270;X19Y54/W270/VCC;1;X19Y54/VCC;;1;X40Y54/A1;X40Y54/A1/N271;1;X40Y54/S270;X40Y54/S270/VCC;1;X40Y54/VCC;;1;X6Y54/D0;X6Y54/D0/S221;1;X6Y53/S220;X6Y53/S220/VCC;1;X6Y53/VCC;;1;X40Y54/D0;X40Y54/D0/W222;1;X42Y54/W220;X42Y54/W220/VCC;1;X42Y54/VCC;;1;X31Y54/C0;X31Y54/C0/N261;1;X31Y54/S260;X31Y54/S260/VCC;1;X31Y54/VCC;;1;X18Y54/A3;X18Y54/A3/E271;1;X17Y54/E270;X17Y54/E270/VCC;1;X17Y54/VCC;;1;X6Y54/A3;X6Y54/A3/W272;1;X8Y54/W270;X8Y54/W270/VCC;1;X8Y54/VCC;;1;X37Y54/A1;X37Y54/A1/W271;1;X38Y54/W270;X38Y54/W270/VCC;1;X38Y54/VCC;;1;X17Y54/C0;X17Y54/C0/S261;1;X17Y53/S260;X17Y53/S260/VCC;1;X17Y53/VCC;;1"
+          }
+        },
+        "oen_IBUF_I_O": {
+          "hide_name": 0,
+          "bits": [ 9549 ] ,
+          "attributes": {
+            "SEG_WIRES_TO_ISOLATE": "X4Y36/LT10;X8Y36/LT10;X12Y36/LT10;X16Y36/LT10;X20Y36/LT10;X32Y36/LT10;X36Y36/LT10;X40Y36/LT10;X44Y36/LT10;",
+            "ROUTING": "X1Y54/F6;;5;X1Y54/E260;X1Y54/E260/F6;5;X3Y54/E270;X3Y54/E270/E262;5;X4Y54/A7;X4Y54/A7/E271;5;X33Y54/W130;X33Y54/W130/E808;5;X32Y54/A7;X32Y54/A7/W131;5;X17Y54/E810;X17Y54/E810/E808;5;X25Y54/E820;X25Y54/E820/E818;5;X33Y54/E240;X33Y54/E240/E828;5;X35Y54/E250;X35Y54/E250/E242;5;X36Y54/A7;X36Y54/A7/E251;5;X25Y54/E800;X25Y54/E800/E808;5;X33Y54/E800;X33Y54/E800/E808;5;X41Y54/W130;X41Y54/W130/E808;5;X40Y54/A7;X40Y54/A7/W131;5;X17Y54/E800;X17Y54/E800/E808;5;X25Y54/E810;X25Y54/E810/E808;5;X33Y54/E820;X33Y54/E820/E818;5;X41Y54/E240;X41Y54/E240/E828;5;X43Y54/E250;X43Y54/E250/E242;5;X44Y54/A7;X44Y54/A7/E251;5;X9Y54/W250;X9Y54/W250/E838;5;X8Y54/A7;X8Y54/A7/W251;5;X9Y54/E250;X9Y54/E250/E838;5;X11Y54/E250;X11Y54/E250/E252;5;X12Y54/A7;X12Y54/A7/E251;5;X9Y54/E800;X9Y54/E800/E838;5;X17Y54/W130;X17Y54/W130/E808;5;X16Y54/A7;X16Y54/A7/W131;5;X1Y54/E830;X1Y54/E830/F6;5;X9Y54/E830;X9Y54/E830/E838;5;X17Y54/E250;X17Y54/E250/E838;5;X19Y54/E250;X19Y54/E250/E252;5;X20Y54/A7;X20Y54/A7/E251;5;X19Y54/X04;X19Y54/X04/LB71;5;X19Y54/B0;X19Y54/B0/X04;5;X20Y36/LT10;X20Y54/LT13/A7;5;X20Y54/LBO1;X20Y54/LBO1/LT04;5;X21Y54/X04;X21Y54/X04/LB71;5;X21Y54/B0;X21Y54/B0/X04;5;X17Y54/X04;X17Y54/X04/LB71;5;X17Y54/B0;X17Y54/B0/X04;5;X18Y54/X04;X18Y54/X04/LB71;5;X18Y54/B0;X18Y54/B0/X04;5;X11Y54/X04;X11Y54/X04/LB71;5;X11Y54/B0;X11Y54/B0/X04;5;X16Y36/LT10;X16Y54/LT13/A7;5;X16Y54/LBO1;X16Y54/LBO1/LT04;5;X15Y54/X04;X15Y54/X04/LB71;5;X15Y54/B0;X15Y54/B0/X04;5;X8Y54/X02;X8Y54/X02/LB71;5;X8Y54/D5;X8Y54/D5/X02;5;X12Y36/LT10;X12Y54/LT13/A7;5;X12Y54/LBO1;X12Y54/LBO1/LT04;5;X13Y54/X04;X13Y54/X04/LB71;5;X13Y54/B0;X13Y54/B0/X04;5;X8Y36/LT10;X8Y54/LT13/A7;5;X8Y54/LBO1;X8Y54/LBO1/LT04;5;X7Y54/X04;X7Y54/X04/LB71;5;X7Y54/B0;X7Y54/B0/X04;5;X44Y36/LT10;X44Y54/LT13/A7;5;X44Y54/LBO1;X44Y54/LBO1/LT04;5;X44Y54/X04;X44Y54/X04/LB71;5;X44Y54/B0;X44Y54/B0/X04;5;X40Y54/X04;X40Y54/X04/LB71;5;X40Y54/B0;X40Y54/B0/X04;5;X40Y36/LT10;X40Y54/LT13/A7;5;X40Y54/LBO1;X40Y54/LBO1/LT04;5;X42Y54/X04;X42Y54/X04/LB71;5;X42Y54/B0;X42Y54/B0/X04;5;X37Y54/X04;X37Y54/X04/LB71;5;X37Y54/B0;X37Y54/B0/X04;5;X36Y36/LT10;X36Y54/LT13/A7;5;X36Y54/LBO1;X36Y54/LBO1/LT04;5;X38Y54/X04;X38Y54/X04/LB71;5;X38Y54/B0;X38Y54/B0/X04;5;X32Y36/LT10;X32Y54/LT13/A7;5;X32Y54/LBO1;X32Y54/LBO1/LT04;5;X31Y54/X04;X31Y54/X04/LB71;5;X31Y54/B0;X31Y54/B0/X04;5;X4Y36/LT10;X4Y54/LT13/A7;5;X4Y54/LBO1;X4Y54/LBO1/LT04;5;X6Y54/X04;X6Y54/X04/LB71;5;X6Y54/B0;X6Y54/B0/X04;5"
+          }
+        },
+        "dq[0]": {
+          "hide_name": 0,
+          "bits": [ 9548 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "oen_route_test.v:5.18-5.20"
+          }
+        },
+        "$dq[0]$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9643 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        }
+      }
+    }
+  }
+}

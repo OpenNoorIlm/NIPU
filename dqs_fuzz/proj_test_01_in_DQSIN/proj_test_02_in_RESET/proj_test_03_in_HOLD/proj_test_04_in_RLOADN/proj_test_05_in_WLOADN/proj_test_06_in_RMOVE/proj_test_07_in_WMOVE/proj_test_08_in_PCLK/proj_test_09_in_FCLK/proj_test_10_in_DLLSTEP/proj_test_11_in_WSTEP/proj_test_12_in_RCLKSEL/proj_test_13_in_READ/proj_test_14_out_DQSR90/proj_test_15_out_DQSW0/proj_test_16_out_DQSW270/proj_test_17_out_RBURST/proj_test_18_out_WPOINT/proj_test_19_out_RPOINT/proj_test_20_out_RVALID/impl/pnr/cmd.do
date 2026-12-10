@@ -1,0 +1,17 @@
+-d /home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/proj_test_13_in_READ/proj_test_14_out_DQSR90/proj_test_15_out_DQSW0/proj_test_16_out_DQSW270/proj_test_17_out_RBURST/proj_test_18_out_WPOINT/proj_test_19_out_RPOINT/proj_test_20_out_RVALID/impl/gwsynthesis/proj_test_20_out_RVALID.vg
+-p GW2A-18C-PBGA256-8
+-pn GW2A-LV18PG256C8/I7
+-cst /home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_20_out_RVALID.cst
+-cfg /home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/proj_test_13_in_READ/proj_test_14_out_DQSR90/proj_test_15_out_DQSW0/proj_test_16_out_DQSW270/proj_test_17_out_RBURST/proj_test_18_out_WPOINT/proj_test_19_out_RPOINT/proj_test_20_out_RVALID/impl/pnr/device.cfg
+-bit
+-tr
+-ph
+-timing
+-cst_error
+-place_option 0
+-route_option 0
+-retiming_resource none
+-clock_route_order 0
+-correct_hold 1
+-route_maxfan 23
+-global_freq 100.000

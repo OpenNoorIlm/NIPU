@@ -24,6 +24,7 @@ module nipu_top (
     logic ddr3_rd, ddr3_wr; logic [26:0] ddr3_addr; logic [15:0] ddr3_din, ddr3_dout;
     logic ddr3_data_ready, ddr3_busy, write_level_done, read_calib_done;
 
+    // DDR3 MAIN MEMORY
     ddr3_controller #(.ROW_WIDTH(14), .COL_WIDTH(10)) u_ddr3 (
         .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n),
         .rd(ddr3_rd), .wr(ddr3_wr), .refresh(1'b0), .addr(ddr3_addr), .din(ddr3_din), .dout(ddr3_dout),
@@ -39,6 +40,7 @@ module nipu_top (
     logic [3:0] net_addr; logic [15:0] net_wdata; logic [511:0] net_c_mem;
     logic [26:0] dma_src_addr, dma_addr; logic dma_wr, dma_rd; logic [15:0] dma_din;
 
+    // DMA moves DDR3 -> BRAM Cache
     dma u_dma (
         .clk_100m(clk_100m), .sys_rst_n(sys_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
         .ddr3_wr(dma_wr), .ddr3_rd(dma_rd), .ddr3_addr(dma_addr), .ddr3_din(dma_din),
@@ -47,13 +49,13 @@ module nipu_top (
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done)
     );
 
+    // 16 MAC Array (Internally uses BRAM for a_mem/b_mem cache)
     network #(.USE_FLOAT(1'b0)) u_network (
         .clk(clk_100m), .rst_n(sys_rst_n), .cfg(16'h0018),
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata),
         .start(net_start), .c_mem(net_c_mem), .done(net_done)
     );
 
-    // UART Packet Parser
     typedef enum logic [2:0] {IDLE, ADDR0, ADDR1, ADDR2, ADDR3, DATA0, DATA1, EXEC} state_t;
     state_t state;
     logic [31:0] pkt_addr; logic [15:0] pkt_data;
@@ -74,7 +76,6 @@ module nipu_top (
         end else begin
             dma_start <= 0; uart_wr <= 0; read_req_flag <= 0;
             case (state)
-                // Wait for DDR3 calibration before accepting packets
                 IDLE: if (rx_valid && rx_data == 8'hAA && read_calib_done) state <= ADDR0;
                 ADDR0: if (rx_valid) begin pkt_addr[31:24] <= rx_data; state <= ADDR1; end
                 ADDR1: if (rx_valid) begin pkt_addr[23:16] <= rx_data; state <= ADDR2; end
@@ -96,7 +97,6 @@ module nipu_top (
         end
     end
 
-    // Read Engine
     typedef enum logic [2:0] {R_IDLE, R_WAIT_IDLE, R_WAIT_BUSY, R_WAIT_DATA, R_TX_SETUP, R_TX_WAIT, R_TX_NEXT, R_TIMEOUT} rstate_t;
     rstate_t rstate;
     logic [5:0] r_idx; logic [7:0] rd_timeout;

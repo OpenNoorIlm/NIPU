@@ -69,7 +69,6 @@ IO_LOC "DDR3_DQS[1]" J5,K6;
 IO_PORT "DDR3_DQS[1]" IO_TYPE=SSTL15D PULL_MODE=NONE DRIVE=8 BANK_VCCIO=1.5;
 
 // Force PLL to Left Side for stable write leveling
-INST "u_pll/rpll_inst" LOC = PLL_L[0];
 
 
 

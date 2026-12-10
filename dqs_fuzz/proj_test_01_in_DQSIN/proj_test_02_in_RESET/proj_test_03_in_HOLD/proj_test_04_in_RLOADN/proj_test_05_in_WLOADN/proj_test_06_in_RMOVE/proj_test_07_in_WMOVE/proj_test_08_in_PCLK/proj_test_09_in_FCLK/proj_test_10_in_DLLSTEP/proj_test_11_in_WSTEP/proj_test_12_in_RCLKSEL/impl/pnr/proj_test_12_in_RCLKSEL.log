@@ -1,0 +1,31 @@
+Reading netlist file: "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/gwsynthesis/proj_test_12_in_RCLKSEL.vg"
+Parsing netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/gwsynthesis/proj_test_12_in_RCLKSEL.vg" completed
+Processing netlist completed
+Reading constraint file: "/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_12_in_RCLKSEL.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+WARN  (TA1132) :  'clk' was determined to be a clock but was not created.
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.power.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.pin.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.rpt.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.rpt.txt" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.tr.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/impl/pnr/proj_test_12_in_RCLKSEL.tr" completed
+Sun Nov 15 15:34:52 2026
+

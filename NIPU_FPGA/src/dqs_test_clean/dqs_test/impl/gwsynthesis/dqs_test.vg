@@ -1,0 +1,168 @@
+//
+//Written by GowinSynthesis
+//Tool Version: V1.9.12.04(89079)
+//Device: GW2A-18
+//Device Version: C
+//Part Number: GW2A-LV18PG256C8/I7
+//Device-Package: GW2A-18C-PBGA256
+//Sun Nov 15 11:25:47 2026
+
+//Source file index table:
+//file0 "\/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v"
+`timescale 100 ps/100 ps
+module dqs_test (
+  clk,
+  rst_n,
+  dqs_pin_0,
+  dqs_pin_1,
+  dqsw0_out,
+  dqsw270_out,
+  dll_lck
+)
+;
+input clk;
+input rst_n;
+input dqs_pin_0;
+input dqs_pin_1;
+output [1:0] dqsw0_out;
+output [1:0] dqsw270_out;
+output dll_lck;
+wire clk_d;
+wire rst_n_d;
+wire dqs_pin_0_d;
+wire dqs_pin_1_d;
+wire dll_lck_d;
+wire dqs0_2_DQSR90;
+wire dqs0_2_RVALID;
+wire dqs0_2_RBURST;
+wire dqs0_2_RFLAG;
+wire dqs0_2_WFLAG;
+wire dqs1_2_DQSR90;
+wire dqs1_2_RVALID;
+wire dqs1_2_RBURST;
+wire dqs1_2_RFLAG;
+wire dqs1_2_WFLAG;
+wire n4_7;
+wire [7:0] dll_step;
+wire [1:0] dqsw0_out_d;
+wire [1:0] dqsw270_out_d;
+wire [2:0] RPOINT;
+wire [2:0] WPOINT;
+wire [2:0] RPOINT_0;
+wire [2:0] WPOINT_0;
+wire VCC;
+wire GND;
+  IBUF clk_ibuf (
+    .O(clk_d),
+    .I(clk) 
+);
+  IBUF rst_n_ibuf (
+    .O(rst_n_d),
+    .I(rst_n) 
+);
+  IBUF dqs_pin_0_ibuf (
+    .O(dqs_pin_0_d),
+    .I(dqs_pin_0) 
+);
+  IBUF dqs_pin_1_ibuf (
+    .O(dqs_pin_1_d),
+    .I(dqs_pin_1) 
+);
+  OBUF dqsw0_out_0_obuf (
+    .O(dqsw0_out[0]),
+    .I(dqsw0_out_d[0]) 
+);
+  OBUF dqsw0_out_1_obuf (
+    .O(dqsw0_out[1]),
+    .I(dqsw0_out_d[1]) 
+);
+  OBUF dqsw270_out_0_obuf (
+    .O(dqsw270_out[0]),
+    .I(dqsw270_out_d[0]) 
+);
+  OBUF dqsw270_out_1_obuf (
+    .O(dqsw270_out[1]),
+    .I(dqsw270_out_d[1]) 
+);
+  OBUF dll_lck_obuf (
+    .O(dll_lck),
+    .I(dll_lck_d) 
+);
+  DLL dll_inst (
+    .STEP(dll_step[7:0]),
+    .LOCK(dll_lck_d),
+    .UPDNCNTL(GND),
+    .STOP(GND),
+    .CLKIN(clk_d),
+    .RESET(n4_7) 
+);
+  DQS dqs0 (
+    .DQSR90(dqs0_2_DQSR90),
+    .DQSW0(dqsw0_out_d[0]),
+    .DQSW270(dqsw270_out_d[0]),
+    .RPOINT(RPOINT[2:0]),
+    .WPOINT(WPOINT[2:0]),
+    .RVALID(dqs0_2_RVALID),
+    .RBURST(dqs0_2_RBURST),
+    .RFLAG(dqs0_2_RFLAG),
+    .WFLAG(dqs0_2_WFLAG),
+    .DQSIN(dqs_pin_0_d),
+    .DLLSTEP(dll_step[7:0]),
+    .WSTEP({GND,GND,GND,GND,GND,GND,GND,GND}),
+    .READ({GND,GND,GND,GND}),
+    .RLOADN(VCC),
+    .RMOVE(GND),
+    .RDIR(GND),
+    .WLOADN(VCC),
+    .WMOVE(GND),
+    .WDIR(GND),
+    .HOLD(GND),
+    .RCLKSEL({GND,GND,GND}),
+    .PCLK(clk_d),
+    .FCLK(clk_d),
+    .RESET(n4_7) 
+);
+defparam dqs0.DQS_MODE="X4";
+defparam dqs0.HWL="false";
+  DQS dqs1 (
+    .DQSR90(dqs1_2_DQSR90),
+    .DQSW0(dqsw0_out_d[1]),
+    .DQSW270(dqsw270_out_d[1]),
+    .RPOINT(RPOINT_0[2:0]),
+    .WPOINT(WPOINT_0[2:0]),
+    .RVALID(dqs1_2_RVALID),
+    .RBURST(dqs1_2_RBURST),
+    .RFLAG(dqs1_2_RFLAG),
+    .WFLAG(dqs1_2_WFLAG),
+    .DQSIN(dqs_pin_1_d),
+    .DLLSTEP(dll_step[7:0]),
+    .WSTEP({GND,GND,GND,GND,GND,GND,GND,GND}),
+    .READ({GND,GND,GND,GND}),
+    .RLOADN(VCC),
+    .RMOVE(GND),
+    .RDIR(GND),
+    .WLOADN(VCC),
+    .WMOVE(GND),
+    .WDIR(GND),
+    .HOLD(GND),
+    .RCLKSEL({GND,GND,GND}),
+    .PCLK(clk_d),
+    .FCLK(clk_d),
+    .RESET(n4_7) 
+);
+defparam dqs1.DQS_MODE="X4";
+defparam dqs1.HWL="false";
+  INV n4_s2 (
+    .O(n4_7),
+    .I(rst_n_d) 
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+  GSR GSR (
+    .GSRI(VCC) 
+);
+endmodule /* dqs_test */

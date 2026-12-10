@@ -1,0 +1,12 @@
+Reading netlist file: "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/impl/gwsynthesis/proj_test_10_in_DLLSTEP.vg"
+Parsing netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/impl/gwsynthesis/proj_test_10_in_DLLSTEP.vg" completed
+Processing netlist completed
+Reading constraint file: "/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_10_in_DLLSTEP.cst"
+Physical Constraint parsed completed
+Running placement......
+ERROR  (PR0015) : DLLSTEP pin of 'dqs0'(INS_DQS) is not driven by DLL
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/impl/pnr/proj_test_10_in_DLLSTEP.pin.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/impl/pnr/proj_test_10_in_DLLSTEP.rpt.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/impl/pnr/proj_test_10_in_DLLSTEP.rpt.txt" completed
+Sun Nov 15 15:34:47 2026
+

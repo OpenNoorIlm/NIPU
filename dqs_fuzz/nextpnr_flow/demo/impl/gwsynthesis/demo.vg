@@ -1,0 +1,70 @@
+//
+//Written by GowinSynthesis
+//Tool Version: V1.9.12.04(89079)
+//Device: GW2A-18
+//Device Version: C
+//Part Number: GW2A-LV18PG256C8/I7
+//Device-Package: GW2A-18C-PBGA256
+//Fri Nov 20 19:45:32 2026
+
+//Source file index table:
+//file0 "\/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.v"
+`timescale 100 ps/100 ps
+module demo (
+  a,
+  b,
+  c,
+  d,
+  y
+)
+;
+input a;
+input b;
+input c;
+input d;
+output y;
+wire a_d;
+wire b_d;
+wire c_d;
+wire d_d;
+wire y_d;
+wire VCC;
+wire GND;
+  IBUF a_ibuf (
+    .O(a_d),
+    .I(a) 
+);
+  IBUF b_ibuf (
+    .O(b_d),
+    .I(b) 
+);
+  IBUF c_ibuf (
+    .O(c_d),
+    .I(c) 
+);
+  IBUF d_ibuf (
+    .O(d_d),
+    .I(d) 
+);
+  OBUF y_obuf (
+    .O(y),
+    .I(y_d) 
+);
+  LUT4 y_d_s (
+    .F(y_d),
+    .I0(c_d),
+    .I1(d_d),
+    .I2(a_d),
+    .I3(b_d) 
+);
+defparam y_d_s.INIT=16'hF888;
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+  GSR GSR (
+    .GSRI(VCC) 
+);
+endmodule /* demo */

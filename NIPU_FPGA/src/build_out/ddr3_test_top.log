@@ -1,0 +1,161 @@
+*** GOWIN Tcl Command Line Console  *** 
+Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.
+current working directory: /home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/gowin_rpll.v"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_tx.sv"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_rx.sv"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v"
+add new file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_pins.cst"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv'
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v'
+WARN  (EX2478) : Non-net output port 'data_ready' cannot be initialized at declaration in SystemVerilog mode("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":75)
+WARN  (EX2478) : Non-net output port 'busy' cannot be initialized at declaration in SystemVerilog mode("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":76)
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/gowin_rpll.v'
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_tx.sv'
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_rx.sv'
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v'
+Compiling module 'ddr3_test_top'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv":1)
+Compiling module 'Gowin_rPLL'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/gowin_rpll.v":9)
+WARN  (EX3791) : Expression size 20 truncated to fit in target size 19("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv":16)
+WARN  (EX3073) : Port 'Q1' remains unconnected for this instance("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":707)
+WARN  (EX3073) : Port 'Q1' remains unconnected for this instance("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":712)
+WARN  (EX3073) : Port 'Q1' remains unconnected for this instance("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":717)
+Compiling module 'ddr3_controller(ROW_WIDTH=14)'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":14)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 17("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":234)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":312)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":313)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":455)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":476)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":492)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":515)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":532)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":560)
+Compiling module 'DLL'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v":18)
+WARN  (EX3670) : Actual bit length 32 differs from formal bit length 1 for port 'STOP'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":627)
+Compiling module 'DQS'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v":27)
+Compiling module 'OSER8_MEM'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v":2)
+Compiling module 'IDES8_MEM'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v":11)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":698)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":707)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":707)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":707)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":707)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":712)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":712)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":712)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":712)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":717)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":717)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":717)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":717)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":726)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX0' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX1' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX2' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX2565) : Input 'TX3' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v":737)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv":47)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv":53)
+WARN  (EX3791) : Expression size 26 truncated to fit in target size 25("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv":66)
+Compiling module 'uart_tx'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_tx.sv":1)
+NOTE  (EX0101) : Current top module is "ddr3_test_top"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg" completed
+[100%] Generate report file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg"
+ERROR  (PA2058) : "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg":2281 | Error pin number within instance 'gen_dqs_controller[0].u_dqs'(DQS) of module 'ddr3_controller'
+NOTE  (PA0003) : Parsing netlist file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg" completed with errors
+NOTE  (PA0005) : Processing netlist completed with errors
+
+    while executing
+"run pnr"
+    (file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top.tcl" line 13)

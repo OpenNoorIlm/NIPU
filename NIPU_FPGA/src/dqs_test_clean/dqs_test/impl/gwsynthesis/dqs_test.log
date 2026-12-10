@@ -1,0 +1,30 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v'
+WARN  (EX3073) : Port 'RVALID' remains unconnected for this instance("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":23)
+WARN  (EX3073) : Port 'RVALID' remains unconnected for this instance("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":31)
+Compiling module 'dqs_test'("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":1)
+WARN  (EX2565) : Input 'RDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":23)
+WARN  (EX2565) : Input 'WDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":23)
+WARN  (EX2565) : Input 'RDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":31)
+WARN  (EX2565) : Input 'WDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v":31)
+NOTE  (EX0101) : Current top module is "dqs_test"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/impl/gwsynthesis/dqs_test.vg" completed
+[100%] Generate report file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/impl/gwsynthesis/dqs_test_syn.rpt.html" completed
+GowinSynthesis finish

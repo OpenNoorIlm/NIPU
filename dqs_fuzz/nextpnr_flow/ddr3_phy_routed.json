@@ -1,0 +1,1104 @@
+{
+  "creator": "Next Generation Place and Route (Version 5e2718b)",
+  "modules": {
+    "top": {
+      "settings": {
+        "route": "00000000000000000000000000000001",
+        "router/tmg_ripup": "0 ",
+        "router1/useEstimate": "1 ",
+        "router1/fullCleanupReroute": "1 ",
+        "router1/cleanupReroute": "1 ",
+        "router1/maxIterCnt": "200",
+        "place": "00000000000000000000000000000001",
+        "placer1/startTemp": "1.000000",
+        "placer1/minBelsForGridPick": "64",
+        "placer1/netShareWeight": "0.000000",
+        "placer1/constraintWeight": "10.000000",
+        "placerHeap/cellPlacementTimeout": "8",
+        "placerHeap/noCtrlSet": "0 ",
+        "placerHeap/netShareWeight": "0.000000",
+        "placerHeap/parallelRefine": "0 ",
+        "pack": "00000000000000000000000000000001",
+        "synth": "00000000000000000000000000000001",
+        "frontend/top": "ddr3_phy_top",
+        "placerHeap/timingWeight": "10 ",
+        "placerHeap/criticalityExponent": "2",
+        "placerHeap/beta": "0.900000",
+        "placerHeap/alpha": "0.100000",
+        "seed": "0011000101000001010110010010011001010011010110001001011110010011",
+        "arch.type": " ",
+        "arch.name": "himbaechel",
+        "router": "default",
+        "placer": "heap",
+        "auto_freq": "00000000000000000000000000000000",
+        "timing_driven": "00000000000000000000000000000001",
+        "target_freq": "12000000.000000",
+        "cst.filename": "ddr3_phy.cst",
+        "packer.partno": "GW2A-LV18PG256C8/I7",
+        "packer.chipdb": "GW2A-18C",
+        "packer.arch": "himbaechel/gowin"
+      },
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "ddr3_phy_top.v:1.1-13.10"
+      },
+      "ports": {
+        "dq": {
+          "direction": "inout",
+          "bits": [ 9540 ]
+        },
+        "wdata": {
+          "direction": "input",
+          "bits": [ 9622, 9620, 9618, 9616, 9614, 9612, 9610, 9608 ]
+        },
+        "rdata": {
+          "direction": "output",
+          "bits": [ 9577, 9573, 9571, 9569, 9567, 9565, 9563, 9561 ]
+        },
+        "oen": {
+          "direction": "input",
+          "bits": [ 9544 ]
+        },
+        "fclk": {
+          "direction": "input",
+          "bits": [ 9543 ]
+        },
+        "dqs_out": {
+          "direction": "output",
+          "bits": [ 9542 ]
+        },
+        "dqs_in": {
+          "direction": "input",
+          "bits": [ 9541 ]
+        },
+        "clk": {
+          "direction": "input",
+          "bits": [ 9539 ]
+        }
+      },
+      "cells": {
+        "GSR": {
+          "hide_name": 0,
+          "type": "GSR",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X50Y27/GSR"
+          },
+          "port_directions": {
+            "GSRI": "input"
+          },
+          "connections": {
+            "GSRI": [ 9634 ]
+          }
+        },
+        "u_phy.oser_dq_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X1Y54/IOLOGICBO",
+            "MAIN_CELL": "u_phy.oser_dq",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9635 ],
+            "PCLK": [ 9579 ]
+          }
+        },
+        "u_phy.oser_dqs_aux$": {
+          "hide_name": 0,
+          "type": "IOLOGIC_DUMMY",
+          "parameters": {
+            "OUTMODE": "DDRENABLE"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOLOGICBO",
+            "MAIN_CELL": "u_phy.oser_dqs",
+            "IOLOGIC_TYPE": "DUMMY"
+          },
+          "port_directions": {
+            "RESET": "input",
+            "PCLK": "input"
+          },
+          "connections": {
+            "RESET": [ 9635 ],
+            "PCLK": [ 9579 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_7": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X8Y54/IOBB",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9592 ],
+            "I": [ 9622 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_6": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X15Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9593 ],
+            "I": [ 9620 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_5": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X11Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9594 ],
+            "I": [ 9618 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_4": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X18Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9595 ],
+            "I": [ 9616 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_3": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X17Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9596 ],
+            "I": [ 9614 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_2": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X21Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9597 ],
+            "I": [ 9612 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O_1": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X19Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9598 ],
+            "I": [ 9610 ]
+          }
+        },
+        "u_phy.wdata_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X31Y54/IOBA",
+            "src": "ddr3_phy_top.v:4.22-4.27",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9599 ],
+            "I": [ 9608 ]
+          }
+        },
+        "$PACKER_VCC_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_VCC",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/VCC"
+          },
+          "port_directions": {
+            "V": "output"
+          },
+          "connections": {
+            "V": [ 9634 ]
+          }
+        },
+        "$PACKER_GND_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_GND",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/GND"
+          },
+          "port_directions": {
+            "G": "output"
+          },
+          "connections": {
+            "G": [ 9635 ]
+          }
+        },
+        "u_phy.oser_dqs": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4",
+            "TXCLK_POL": "0",
+            "HWL": "false"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT0",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOLOGICAO",
+            "src": "ddr3_phy_leaf.v:35.46-41.6",
+            "module_not_derived": "00000000000000000000000000000001",
+            "hdlname": "u_phy oser_dqs"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9635 ],
+            "Q0": [  ],
+            "PCLK": [ 9579 ],
+            "FCLK": [ 9589 ],
+            "D7": [ 9635 ],
+            "D6": [ 9634 ],
+            "D5": [ 9635 ],
+            "D4": [ 9634 ],
+            "D3": [ 9635 ],
+            "D2": [ 9634 ],
+            "D1": [ 9635 ],
+            "D0": [ 9634 ]
+          }
+        },
+        "u_phy.oser_dq": {
+          "hide_name": 0,
+          "type": "OSER8",
+          "parameters": {
+            "OUTMODE": "ODDRX4",
+            "TXCLK_POL": "0",
+            "HWL": "false"
+          },
+          "attributes": {
+            "IOLOGIC_FCLK": "HCLK_OUT0",
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X1Y54/IOLOGICAO",
+            "src": "ddr3_phy_leaf.v:17.46-23.6",
+            "module_not_derived": "00000000000000000000000000000001",
+            "hdlname": "u_phy oser_dq"
+          },
+          "port_directions": {
+            "TX3": "input",
+            "TX2": "input",
+            "TX1": "input",
+            "TX0": "input",
+            "RESET": "input",
+            "Q1": "output",
+            "Q0": "output",
+            "PCLK": "input",
+            "FCLK": "input",
+            "D7": "input",
+            "D6": "input",
+            "D5": "input",
+            "D4": "input",
+            "D3": "input",
+            "D2": "input",
+            "D1": "input",
+            "D0": "input"
+          },
+          "connections": {
+            "TX3": [  ],
+            "TX2": [  ],
+            "TX1": [  ],
+            "TX0": [  ],
+            "RESET": [ 9635 ],
+            "Q1": [ 9600 ],
+            "Q0": [  ],
+            "PCLK": [ 9579 ],
+            "FCLK": [ 9589 ],
+            "D7": [ 9599 ],
+            "D6": [ 9598 ],
+            "D5": [ 9597 ],
+            "D4": [ 9596 ],
+            "D3": [ 9595 ],
+            "D2": [ 9594 ],
+            "D1": [ 9593 ],
+            "D0": [ 9592 ]
+          }
+        },
+        "u_phy.oen_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X13Y54/IOBA",
+            "src": "ddr3_phy_top.v:6.16-6.19",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9583 ],
+            "I": [ 9544 ]
+          }
+        },
+        "u_phy.fclk_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X3Y54/IOBA",
+            "src": "ddr3_phy_top.v:2.32-2.36",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9589 ],
+            "I": [ 9543 ]
+          }
+        },
+        "u_phy.dqs_in_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X7Y54/IOBA",
+            "src": "ddr3_phy_top.v:7.37-7.43",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9587 ],
+            "I": [ 9541 ]
+          }
+        },
+        "u_phy.dq_iobuf": {
+          "hide_name": 0,
+          "type": "IOBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_IO": "NET",
+            "NET_O": "NET",
+            "NET_OEN": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X1Y54/IOBA",
+            "unused_bits": "0 ",
+            "src": "ddr3_phy_leaf.v:6.23-6.25",
+            "module_not_derived": "00000000000000000000000000000001",
+            "hdlname": "u_phy dq"
+          },
+          "port_directions": {
+            "OEN": "input",
+            "O": "output",
+            "IO": "inout",
+            "I": "input"
+          },
+          "connections": {
+            "OEN": [ 9583 ],
+            "O": [ 9575 ],
+            "IO": [ 9540 ],
+            "I": [  ]
+          }
+        },
+        "u_phy.clk_IBUF_O": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X12Y54/IOBB",
+            "src": "ddr3_phy_top.v:2.16-2.19",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9579 ],
+            "I": [ 9539 ]
+          }
+        },
+        "rdata_OBUF_O_7": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X38Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9577 ],
+            "I": [ 9575 ]
+          }
+        },
+        "rdata_OBUF_O_6": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X37Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9573 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O_5": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X42Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9571 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O_4": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X40Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9569 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O_3": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X44Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9567 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O_2": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X43Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9565 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O_1": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X8Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9563 ],
+            "I": [ 9635 ]
+          }
+        },
+        "rdata_OBUF_O": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "GND",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X12Y54/IOBA",
+            "src": "ddr3_phy_top.v:5.23-5.28",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9561 ],
+            "I": [ 9635 ]
+          }
+        },
+        "dqs_out_OBUF_O": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "IOLOGIC_IOB": "00000000000000000000000000000001",
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOBA",
+            "src": "ddr3_phy_top.v:7.17-7.24",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9542 ],
+            "I": [  ]
+          }
+        }
+      },
+      "netnames": {
+        "wdata[1]": {
+          "hide_name": 0,
+          "bits": [ 9620 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[2]": {
+          "hide_name": 0,
+          "bits": [ 9618 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[3]": {
+          "hide_name": 0,
+          "bits": [ 9616 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[4]": {
+          "hide_name": 0,
+          "bits": [ 9614 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[5]": {
+          "hide_name": 0,
+          "bits": [ 9612 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[6]": {
+          "hide_name": 0,
+          "bits": [ 9610 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "wdata[7]": {
+          "hide_name": 0,
+          "bits": [ 9608 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "$PACKER_GND": {
+          "hide_name": 1,
+          "bits": [ 9635 ] ,
+          "attributes": {
+            "ROUTING": "X42Y54/A0;X42Y54/A0/E272;1;X40Y54/E270;X40Y54/E270/VSS;1;X40Y54/VSS;;1;X12Y54/A0;X12Y54/A0/W252;1;X14Y54/W250;X14Y54/W250/VSS;1;X14Y54/VSS;;1;X37Y54/A0;X37Y54/A0/E271;1;X36Y54/E270;X36Y54/E270/VSS;1;X36Y54/VSS;;1;X44Y54/A0;X44Y54/A0/E210;1;X44Y54/E210;X44Y54/E210/VSS;1;X44Y54/VSS;;1;X6Y54/A1;X6Y54/A1/E272;1;X4Y54/E270;X4Y54/E270/VSS;1;X4Y54/VSS;;1;X43Y54/A0;X43Y54/A0/W272;1;X45Y54/W270;X45Y54/W270/VSS;1;X45Y54/VSS;;1;X40Y54/A0;X40Y54/A0/E272;1;X38Y54/E270;X38Y54/E270/VSS;1;X38Y54/VSS;;1;X6Y54/LSR0;X6Y54/LSR0/S272;1;X6Y52/S270;X6Y52/S270/VSS;1;X6Y52/VSS;;1;X6Y54/C0;X6Y54/C0/E261;1;X5Y54/E260;X5Y54/E260/VSS;1;X5Y54/VSS;;1;X1Y54/LSR1;X1Y54/LSR1/E211;1;X0Y54/E210;X0Y54/E210/VSS;1;X0Y54/VSS;;1;X8Y54/A0;X8Y54/A0/E272;1;X6Y54/E270;X6Y54/E270/VSS;1;X6Y54/VSS;;1;X6Y54/D0;X6Y54/D0/X08;1;X6Y54/X08;X6Y54/X08/S211;1;X6Y53/S210;X6Y53/S210/VSS;1;X6Y53/VSS;;1;X1Y54/LSR0;X1Y54/LSR0/W212;1;X3Y54/W210;X3Y54/W210/VSS;1;X3Y54/VSS;;1;X6Y54/A3;X6Y54/A3/W271;1;X7Y54/W270;X7Y54/W270/VSS;1;X7Y54/VSS;;1;X6Y54/LSR1;X6Y54/LSR1/W212;1;X8Y54/W210;X8Y54/W210/VSS;1;X8Y54/VSS;;1"
+          }
+        },
+        "u_phy.q1": {
+          "hide_name": 0,
+          "bits": [ 9600 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 ",
+            "src": "ddr3_phy_leaf.v:13.14-13.16",
+            "hdlname": "u_phy q1"
+          }
+        },
+        "u_phy.wdata[7]": {
+          "hide_name": 0,
+          "bits": [ 9599 ] ,
+          "attributes": {
+            "ROUTING": "X31Y54/F6;;1;X31Y54/W830;X31Y54/W830/F6;1;X23Y54/W800;X23Y54/W800/W838;1;X15Y54/W810;X15Y54/W810/W808;1;X7Y54/W820;X7Y54/W820/W818;1;X0Y54/E270;X0Y54/E270/E828;1;X1Y54/X08;X1Y54/X08/E271;1;X1Y54/D0;X1Y54/D0/X08;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[6]": {
+          "hide_name": 0,
+          "bits": [ 9598 ] ,
+          "attributes": {
+            "ROUTING": "X19Y54/F6;;1;X19Y54/W830;X19Y54/W830/F6;1;X11Y54/W800;X11Y54/W800/W838;1;X3Y54/W200;X3Y54/W200/W808;1;X1Y54/D1;X1Y54/D1/W202;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[5]": {
+          "hide_name": 0,
+          "bits": [ 9597 ] ,
+          "attributes": {
+            "ROUTING": "X21Y54/F6;;1;X21Y54/W830;X21Y54/W830/F6;1;X13Y54/W800;X13Y54/W800/W838;1;X5Y54/W810;X5Y54/W810/W808;1;X1Y54/N220;X1Y54/N220/W814;1;X1Y54/C0;X1Y54/C0/N220;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[4]": {
+          "hide_name": 0,
+          "bits": [ 9596 ] ,
+          "attributes": {
+            "ROUTING": "X17Y54/F6;;1;X17Y54/W830;X17Y54/W830/F6;1;X9Y54/W830;X9Y54/W830/W838;1;X1Y54/S260;X1Y54/S260/W838;1;X1Y54/C1;X1Y54/C1/N261;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[3]": {
+          "hide_name": 0,
+          "bits": [ 9595 ] ,
+          "attributes": {
+            "ROUTING": "X18Y54/F6;;1;X18Y54/W830;X18Y54/W830/F6;1;X10Y54/W830;X10Y54/W830/W838;1;X2Y54/W250;X2Y54/W250/W838;1;X1Y54/A3;X1Y54/A3/W251;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[2]": {
+          "hide_name": 0,
+          "bits": [ 9594 ] ,
+          "attributes": {
+            "ROUTING": "X11Y54/F6;;1;X11Y54/W830;X11Y54/W830/F6;1;X3Y54/W250;X3Y54/W250/W838;1;X1Y54/A2;X1Y54/A2/W252;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[1]": {
+          "hide_name": 0,
+          "bits": [ 9593 ] ,
+          "attributes": {
+            "ROUTING": "X15Y54/F6;;1;X15Y54/W830;X15Y54/W830/F6;1;X7Y54/W800;X7Y54/W800/W838;1;X0Y54/W200;X0Y54/W200/E808;1;X1Y54/X01;X1Y54/X01/E202;1;X1Y54/A1;X1Y54/A1/X01;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "u_phy.wdata[0]": {
+          "hide_name": 0,
+          "bits": [ 9592 ] ,
+          "attributes": {
+            "ROUTING": "X8Y54/Q6;;1;X8Y54/W830;X8Y54/W830/Q6;1;X0Y54/W250;X0Y54/W250/W838;1;X1Y54/A0;X1Y54/A0/E252;1",
+            "src": "ddr3_phy_leaf.v:7.23-7.28",
+            "hdlname": "u_phy wdata"
+          }
+        },
+        "oen": {
+          "hide_name": 0,
+          "bits": [ 9544 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:6.16-6.19"
+          }
+        },
+        "u_phy.fclk": {
+          "hide_name": 0,
+          "bits": [ 9589 ] ,
+          "attributes": {
+            "ROUTING": "X1Y54/FCLKA;X1Y54/FCLKA/HCLK_OUT0;1;X3Y54/F6;;1;X3Y54/E830;X3Y54/E830/F6;1;X11Y54/E800;X11Y54/E800/E838;1;X19Y54/E800;X19Y54/E800/E808;1;X27Y54/E230;X27Y54/E230/E808;1;X28Y54/X02;X28Y54/X02/E231;1;X28Y54/CLK2;X28Y54/CLK2/X02;1;X27Y54/HCLK_IN1;X27Y54/HCLK_IN1/BBDHCLK2;1;X27Y54/HCLK0_SECT0_IN;X27Y54/HCLK0_SECT0_IN/HCLK_IN1;1;X27Y54/HCLK0_SECT0_MUX2;X27Y54/HCLK0_SECT0_MUX2/HCLK0_SECT0_IN;1;X1Y54/HCLK_OUT0;X27Y54/HCLK_OUT0/HCLK0_SECT0_MUX2;1;X6Y54/FCLKA;X6Y54/FCLKA/HCLK_OUT0;1",
+            "src": "ddr3_phy_leaf.v:5.23-5.27",
+            "hdlname": "u_phy fclk"
+          }
+        },
+        "fclk": {
+          "hide_name": 0,
+          "bits": [ 9543 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:2.32-2.36"
+          }
+        },
+        "u_phy.dqs_in": {
+          "hide_name": 0,
+          "bits": [ 9587 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 ",
+            "src": "ddr3_phy_leaf.v:11.23-11.29",
+            "hdlname": "u_phy dqs_in"
+          }
+        },
+        "dqs_in": {
+          "hide_name": 0,
+          "bits": [ 9541 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:7.37-7.43"
+          }
+        },
+        "u_phy.oen": {
+          "hide_name": 0,
+          "bits": [ 9583 ] ,
+          "attributes": {
+            "ROUTING": "X13Y54/F6;;1;X13Y54/W830;X13Y54/W830/F6;1;X5Y54/W260;X5Y54/W260/W838;1;X3Y54/W270;X3Y54/W270/W262;1;X1Y54/X04;X1Y54/X04/W272;1;X1Y54/B0;X1Y54/B0/X04;1",
+            "src": "ddr3_phy_leaf.v:9.23-9.26",
+            "hdlname": "u_phy oen"
+          }
+        },
+        "dq": {
+          "hide_name": 0,
+          "bits": [ 9540 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "unused_bits": "0 ",
+            "hdlname": "u_phy dq",
+            "src": "ddr3_phy_leaf.v:6.23-6.25"
+          }
+        },
+        "wdata[0]": {
+          "hide_name": 0,
+          "bits": [ 9622 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:4.22-4.27"
+          }
+        },
+        "u_phy.clk": {
+          "hide_name": 0,
+          "bits": [ 9579 ] ,
+          "attributes": {
+            "ROUTING": "X1Y54/CLK0;X1Y54/CLK0/W242;1;X6Y54/CLK0;X6Y54/CLK0/X04;1;X4Y54/E250;X4Y54/E250/W838;1;X6Y54/X04;X6Y54/X04/E252;1;X6Y54/CLK1;X6Y54/CLK1/X04;1;X12Y54/Q6;;1;X12Y54/W830;X12Y54/W830/Q6;1;X4Y54/W100;X4Y54/W100/W838;1;X3Y54/W240;X3Y54/W240/W101;1;X1Y54/CLK1;X1Y54/CLK1/W242;1",
+            "src": "ddr3_phy_leaf.v:4.23-4.26",
+            "hdlname": "u_phy clk"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 9539 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:2.16-2.19"
+          }
+        },
+        "rdata[0]": {
+          "hide_name": 0,
+          "bits": [ 9577 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "u_phy.rdata[0]": {
+          "hide_name": 0,
+          "bits": [ 9575 ] ,
+          "attributes": {
+            "ROUTING": "X1Y54/F6;;1;X1Y54/E830;X1Y54/E830/F6;1;X9Y54/E800;X9Y54/E800/E838;1;X17Y54/E810;X17Y54/E810/E808;1;X25Y54/E810;X25Y54/E810/E818;1;X33Y54/E210;X33Y54/E210/E818;1;X35Y54/E240;X35Y54/E240/E212;1;X37Y54/E250;X37Y54/E250/E242;1;X38Y54/A0;X38Y54/A0/E251;1",
+            "src": "ddr3_phy_leaf.v:8.23-8.28",
+            "hdlname": "u_phy rdata"
+          }
+        },
+        "rdata[1]": {
+          "hide_name": 0,
+          "bits": [ 9573 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[2]": {
+          "hide_name": 0,
+          "bits": [ 9571 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[3]": {
+          "hide_name": 0,
+          "bits": [ 9569 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[4]": {
+          "hide_name": 0,
+          "bits": [ 9567 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[5]": {
+          "hide_name": 0,
+          "bits": [ 9565 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[6]": {
+          "hide_name": 0,
+          "bits": [ 9563 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "rdata[7]": {
+          "hide_name": 0,
+          "bits": [ 9561 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:5.23-5.28"
+          }
+        },
+        "$PACKER_VCC": {
+          "hide_name": 1,
+          "bits": [ 9634 ] ,
+          "attributes": {
+            "ROUTING": "X6Y54/C1;X6Y54/C1/E262;1;X4Y54/E260;X4Y54/E260/VCC;1;X4Y54/VCC;;1;X6Y54/A2;X6Y54/A2/S271;1;X6Y53/S270;X6Y53/S270/VCC;1;X6Y53/VCC;;1;X50Y27/C4;X50Y27/C4/N201;1;X50Y28/N200;X50Y28/N200/VCC;1;X50Y28/VCC;;1;X6Y54/D1;X6Y54/D1/W222;1;X8Y54/W220;X8Y54/W220/VCC;1;X8Y54/VCC;;1;X6Y54/A0;X6Y54/A0/N200;1;X6Y54/N200;X6Y54/N200/VCC;1;X6Y54/VCC;;1"
+          }
+        },
+        "dqs_out": {
+          "hide_name": 0,
+          "bits": [ 9542 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "ddr3_phy_top.v:7.17-7.24"
+          }
+        },
+        "$dq$iobuf_i": {
+          "hide_name": 1,
+          "bits": [ 9629 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        }
+      }
+    }
+  }
+}

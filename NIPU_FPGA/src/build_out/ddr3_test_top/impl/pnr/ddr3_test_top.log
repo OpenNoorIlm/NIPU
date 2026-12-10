@@ -1,0 +1,4 @@
+Reading netlist file: "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg"
+ERROR  (PA2058) : "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg":2281 | Error pin number within instance 'gen_dqs_controller[0].u_dqs'(DQS) of module 'ddr3_controller'
+NOTE  (PA0003) : Parsing netlist file "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg" completed with errors
+NOTE  (PA0005) : Processing netlist completed with errors

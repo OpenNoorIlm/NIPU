@@ -1,0 +1,17 @@
+-d /home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/impl/gwsynthesis/proj_test_09_in_FCLK.vg
+-p GW2A-18C-PBGA256-8
+-pn GW2A-LV18PG256C8/I7
+-cst /home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_09_in_FCLK.cst
+-cfg /home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/impl/pnr/device.cfg
+-bit
+-tr
+-ph
+-timing
+-cst_error
+-place_option 0
+-route_option 0
+-retiming_resource none
+-clock_route_order 0
+-correct_hold 1
+-route_maxfan 23
+-global_freq 100.000

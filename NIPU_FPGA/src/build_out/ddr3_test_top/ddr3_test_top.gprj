@@ -1,0 +1,16 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7">gw2a18c-011</Device>
+    <FileList>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/gowin_rpll.v" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_rx.sv" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_tx.sv" type="file.verilog" enable="1"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_pins.cst" type="file.cst" enable="1"/>
+    </FileList>
+</Project>

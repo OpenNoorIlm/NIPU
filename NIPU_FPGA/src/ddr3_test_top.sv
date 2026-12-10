@@ -8,7 +8,13 @@ module ddr3_test_top (
     inout  wire  [15:0] DDR3_DQ, inout  wire  [1:0] DDR3_DQS
 );
     wire clk_100m, clk_400m, clk_400m_90, pll_lock;
+    wire clk_400m_buf, clk_400m_90_buf, clk_100m_buf;
     Gowin_rPLL u_pll (.clkout(clk_400m), .clkoutp(clk_400m_90), .lock(pll_lock), .clkoutd(clk_100m), .clkin(clk));
+
+    // BUFG-isolate each PLL clock so they get separate global clock buffers.
+    BUFG bufg_400m  (.I(clk_400m),  .O(clk_400m_buf));
+    BUFG bufg_400m90(.I(clk_400m_90), .O(clk_400m_90_buf));
+    BUFG bufg_100m  (.I(clk_100m),  .O(clk_100m_buf));
 
     logic [18:0] rst_cnt = 0; logic sys_rst_n;
     always_ff @(posedge clk or negedge pll_lock) begin
@@ -28,7 +34,7 @@ module ddr3_test_top (
     logic [1:0] dbg_rclkpos;
 
     ddr3_controller #(.ROW_WIDTH(14), .COL_WIDTH(10)) u_ddr3 (
-        .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n),
+        .pclk(clk_100m_buf), .fclk(clk_400m_buf), .ck(clk_400m_90_buf), .resetn(sys_rst_n),
         .rd(rd), .wr(wr), .refresh(1'b0), .addr(addr), .din(din), .dout(dout),
         .dout128(), .data_ready(data_ready), .busy(busy),
         .write_level_done(write_level_done), .wstep(), .read_calib_done(read_calib_done),
@@ -38,7 +44,7 @@ module ddr3_test_top (
         .DDR3_CK(DDR3_CK), .DDR3_CKE(DDR3_CKE), .DDR3_nRESET(DDR3_nRESET), .DDR3_DM(DDR3_DM), .DDR3_ODT(DDR3_ODT)
     );
 
-    always_ff @(posedge clk_100m or negedge sys_rst_n) begin
+    always_ff @(posedge clk_100m_buf or negedge sys_rst_n) begin
         if (!sys_rst_n) begin state <= IDLE; rd <= 0; wr <= 0; addr <= 0; delay_cnt <= 0; end 
         else begin
             case (state)

@@ -1,0 +1,29 @@
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v'
+WARN  (EX3073) : Port 'RFLAG' remains unconnected for this instance("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":36)
+Compiling module 'test_18_out_WPOINT'("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":1)
+WARN  (EX3670) : Actual bit length 1 differs from formal bit length 3 for port 'WPOINT'("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":30)
+WARN  (EX2565) : Input 'RDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":36)
+WARN  (EX2565) : Input 'WDIR' on this instance is undriven. Assigning to 0, simulation mismatch possible. Please assign the input or remove the declaration("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":36)
+NOTE  (EX0101) : Current top module is "test_18_out_WPOINT"
+WARN  (EX0211) : The output port "out0" of module "test_18_out_WPOINT" has no driver, assigning undriven bits to Z, simulation mismatch possible("/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_18_out_WPOINT.v":4)
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/proj_test_13_in_READ/proj_test_14_out_DQSR90/proj_test_15_out_DQSW0/proj_test_16_out_DQSW270/proj_test_17_out_RBURST/proj_test_18_out_WPOINT/impl/gwsynthesis/proj_test_18_out_WPOINT.vg" completed
+[100%] Generate report file "/home/bismillah/Projects/NIPU/dqs_fuzz/proj_test_01_in_DQSIN/proj_test_02_in_RESET/proj_test_03_in_HOLD/proj_test_04_in_RLOADN/proj_test_05_in_WLOADN/proj_test_06_in_RMOVE/proj_test_07_in_WMOVE/proj_test_08_in_PCLK/proj_test_09_in_FCLK/proj_test_10_in_DLLSTEP/proj_test_11_in_WSTEP/proj_test_12_in_RCLKSEL/proj_test_13_in_READ/proj_test_14_out_DQSR90/proj_test_15_out_DQSW0/proj_test_16_out_DQSW270/proj_test_17_out_RBURST/proj_test_18_out_WPOINT/impl/gwsynthesis/proj_test_18_out_WPOINT_syn.rpt.html" completed
+GowinSynthesis finish

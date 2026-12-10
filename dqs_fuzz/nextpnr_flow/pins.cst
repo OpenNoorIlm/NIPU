@@ -1,0 +1,3 @@
+IO_LOC "clk" H11;
+IO_LOC "dqs_in" G2;
+IO_LOC "dqs_out0" M11;

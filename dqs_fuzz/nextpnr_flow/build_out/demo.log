@@ -1,0 +1,63 @@
+*** GOWIN Tcl Command Line Console  *** 
+Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.
+current working directory: /home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo
+add new file: "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.v"
+add new file: "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.cst"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file '/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.v'
+Compiling module 'demo'("/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.v":1)
+NOTE  (EX0101) : Current top module is "demo"
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/gwsynthesis/demo.vg" completed
+[100%] Generate report file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/gwsynthesis/demo_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/gwsynthesis/demo.vg"
+Parsing netlist file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/gwsynthesis/demo.vg" completed
+Processing netlist completed
+Reading constraint file: "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/demo.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.power.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.pin.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.rpt.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.rpt.txt" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.tr.html" completed
+Generate file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo/impl/pnr/demo.tr" completed
+Fri Nov 20 19:46:32 2026
+
+invalid command name "close_project"
+    while executing
+"close_project"
+    (file "/home/bismillah/Projects/NIPU/dqs_fuzz/nextpnr_flow/build_out/demo.tcl" line 9)

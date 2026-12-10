@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="ddr3_test_top" Register="64" Alu="18" Lut="98" T_Register="174(64)" T_Alu="25(18)" T_Lut="328(98)">
+ <SubModule name="u_pll"/>
+ <SubModule name="u_ddr3" Register="81" Alu="7" Lut="178" T_Register="81(81)" T_Alu="7(7)" T_Lut="178(178)"/>
+ <SubModule name="u_tx" Register="29" Lut="52" T_Register="29(29)" T_Lut="52(52)"/>
+</Module>

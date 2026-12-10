@@ -1,0 +1,10 @@
+[
+    {
+        "InstFile": "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v",
+        "InstLine": 1,
+        "InstName": "dqs_test",
+        "ModuleFile": "/home/bismillah/Projects/NIPU/NIPU_FPGA/src/dqs_test_clean/dqs_test/src/dqs_test.v",
+        "ModuleLine": 1,
+        "ModuleName": "dqs_test"
+    }
+]

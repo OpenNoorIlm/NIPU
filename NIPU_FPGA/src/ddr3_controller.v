@@ -269,23 +269,23 @@ always @(posedge pclk) begin
         //  cycle  //0 \___/ ...___//4 \___/ ... __//8 \___/ ...___//12\___/ ...___//16\___/ ...___//28\___/ ...___/1024+28\___
         //  cmd                    |  MR0  |       |  MR1  |       |  MR2  |       |  MR3  |       | ZQCL  |       | _Next_|
         //                         '---- MRD=4 ----'----  MRD=4 ---'----  MRD=4 ---'-----MOD=12----'--tZQCL+tDLLK--'
-        {CONFIG, FIVEB'(0)} : begin
+        {CONFIG, 5'd0} : begin
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             {BA[0], A[0][12:0]} <= MR2;
         end
-        {CONFIG, FIVEB'(MRD/4)} : begin
+        {CONFIG, 5'd2} : begin
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             {BA[0], A[0][12:0]} <= MR3;
         end
-        {CONFIG, FIVEB'(MRD/2)} : begin
+        {CONFIG, 5'd4} : begin
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             {BA[0], A[0][12:0]} <= MR1;
         end
-        {CONFIG, FIVEB'(MRD*3/4)} : begin
+        {CONFIG, 5'd6} : begin
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             {BA[0], A[0][12:0]} <= MR0;
         end
-        {CONFIG, FIVEB'(MRD*3/4+MOD/4+1)} : begin
+        {CONFIG, 5'd7} : begin
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_ZQCL;
             A[0][10] <= 1'b1;         // long ZQ calibration
 `ifdef SIM
@@ -335,7 +335,7 @@ always @(posedge pclk) begin
 //                                       `-------------------- RCD=6 --------------------' CL6+SERDES=22 '
 // data_ready ___________________________________________________________________________________________/                               \______
 // busy  ________________________________/                                                                                               \______
-        {READ, FIVEB'(RCD/4)}: begin              // 1       
+        {READ, 5'd1}: begin              // 1       
             {nRAS[RCD%4], nCAS[RCD%4], nWE[RCD%4]} <= CMD_Read;     // 101
             BA[RCD%4] <= addr[ROW_WIDTH+COL_WIDTH+BANK_WIDTH-1 : ROW_WIDTH+COL_WIDTH];    // bank id
             A[RCD%4][12] <= 1'b1;                   // BL8 burst length
@@ -344,10 +344,10 @@ always @(posedge pclk) begin
 
             dqs_hold <= 1'b1;                   // make hold pulse one cycle longer as we are having setup violation here...
         end
-        {READ, FIVEB'((RCD+CAS+SERDES)/4+1)}: begin   // 7 (6+6+16 = 28)
+        {READ, 5'd8}: begin   // 7 (6+6+16 = 28)
             data_ready <= 1'b1;
         end
-        {READ, FIVEB'((RCD+CAS+SERDES)/4+2)}: begin // 8
+        {READ, 5'd9}: begin // 8
             data_ready <= 1'b0;
             busy <= 0;
             state <= IDLE;
@@ -364,7 +364,7 @@ always @(posedge pclk) begin
 //                                            `-------------------- RCD=6 --------------------'--------------- CWL = 5 ---------------'------------  4  --------------'--------- WR+RP = 12 ----------'
 // busy __________________________________/                                                                                                                           \_______ (negedge at 24)
 
-        {WRITE, FIVEB'(RCD/4)}: begin             
+        {WRITE, 5'd1}: begin             
             {nRAS[RCD%4], nCAS[RCD%4], nWE[RCD%4]} <= CMD_Write;    // 100
             BA[RCD%4] <= addr[ROW_WIDTH+COL_WIDTH+BANK_WIDTH-1 : ROW_WIDTH+COL_WIDTH];    // bank id
             A[RCD%4][10] <= 1'b1;                           // set auto precharge
@@ -372,7 +372,7 @@ always @(posedge pclk) begin
             A[RCD%4][12] <= 1'b0;                           // BC4 burst length
         end
 `ifdef DDR3_800
-        {WRITE, FIVEB'((RCD+CWL)/4)}: begin
+        {WRITE, 5'd2}: begin
             // DQS output
             dqs_out <= 8'b1111_1110;
             dqs_oen <= 4'b1110;
@@ -386,7 +386,7 @@ always @(posedge pclk) begin
             // Note that BC4 write always start from whole 4 words (not the exact address we want to write to)
             dm_out[7] <= !(addr[1:0] == 2'b00);
         end
-        {WRITE, FIVEB'((RCD+CWL)/4+1)}: begin
+        {WRITE, 5'd3}: begin
             // DQS output
             dqs_out <= 8'b1010_0000;
             dqs_oen <= 4'b0011;
@@ -400,13 +400,13 @@ always @(posedge pclk) begin
             dm_out[1] <= !(addr[1:0] == 2'b10);
             dm_out[2] <= !(addr[1:0] == 2'b11);
         end
-        {WRITE, FIVEB'(20/4)}: begin            // busy=0 at 24
+        {WRITE, 5'd5}: begin            // busy=0 at 24
             busy <= 0;
             state <= IDLE;
         end
 `else
     // DDR3-1066: phase is 2 steps ahead of DDR3-800
-        {WRITE, FIVEB'((RCD+CWL)/4)}: begin         // 3 (8+6=14) for DDR3-1066
+        {WRITE, 5'd2}: begin         // 3 (8+6=14) for DDR3-1066
             // DQS output
             dqs_out <= 8'b1111_1010;
             dqs_oen <= 4'b1100;
@@ -420,7 +420,7 @@ always @(posedge pclk) begin
             dm_out[6] <= !(addr[1:0] == 2'b01);
             dm_out[7] <= !(addr[1:0] == 2'b10);
         end
-        {WRITE, FIVEB'((RCD+CWL)/4+1)}: begin
+        {WRITE, 5'd3}: begin
             // DQS output
             dqs_out <= 8'b1000_0000;
             dqs_oen <= 4'b0111;
@@ -431,7 +431,7 @@ always @(posedge pclk) begin
 
             dm_out[0] <= !(addr[1:0] == 2'b11);
         end
-        {WRITE, FIVEB'(24/4)}: begin              // busy=0 at 28
+        {WRITE, 5'd6}: begin              // busy=0 at 28
             busy <= 0;
             state <= IDLE;
         end
@@ -444,14 +444,14 @@ always @(posedge pclk) begin
 // cmd                                     |Refresh|       |       |       ||      |       |       |       ||
 // busy     _______________________________/                               \________________________________
 //                                         `----------------------- T_RC ----------------------------------'
-        {REFRESH, FIVEB'(RC/4)}: begin
+        {REFRESH, 5'd5}: begin
             state <= IDLE;
             busy <= 0;
         end
 
         // Write Leveling
         // After tWLDQSEN(25nck), drive DQS low. After tWLMRD (40nCK), pulse DQS, then after tWLO (7.2ns) feedback is provide on prime DQ
-        {WRITE_LEVELING, FIVEB'(0)}: begin
+        {WRITE_LEVELING, 5'd0}: begin
             $display("Entering WRITE LEVELING");
             // enter write leveling mode
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
@@ -466,25 +466,25 @@ always @(posedge pclk) begin
     `endif
 `endif
         end
-        {WRITE_LEVELING, FIVEB'(WLMRD/4-1)}, {WRITE_LEVELING, FIVEB'(WLMRD/4+1)},
-        {WRITE_LEVELING, FIVEB'(WLMRD/4+2)}, {WRITE_LEVELING, FIVEB'(WLMRD/4+3)},
-        {WRITE_LEVELING, FIVEB'(WLMRD/4+4)}, {WRITE_LEVELING, FIVEB'(WLMRD/4+5)}: begin
+        {WRITE_LEVELING, 5'd10}, {WRITE_LEVELING, 5'd12},
+        {WRITE_LEVELING, 5'd13}, {WRITE_LEVELING, 5'd14},
+        {WRITE_LEVELING, 5'd15}, {WRITE_LEVELING, 5'd16}: begin
             dqs_out[0:7] <= 8'b0;               // bring down DQS
             dqs_oen[0:3] <= 4'b0;
         end
-        {WRITE_LEVELING, FIVEB'(WLMRD/4)}: begin
+        {WRITE_LEVELING, 5'd11}: begin
             $display("wstep=%d", wstep);
             dqs_out[0:7] <= 8'b1010_1010;       // provide a test pulse
             dqs_oen[0:3] <= 4'b0;                    
         end
-        {WRITE_LEVELING, FIVEB'(WLMRD/4+6)}: begin             // SERDES round trip + feedback time tWLO=7.5ns
+        {WRITE_LEVELING, 5'd17}: begin             // SERDES round trip + feedback time tWLO=7.5ns
             dqs_out[0:7] <= 8'b0;
             dqs_oen[0:3] <= 4'b0;
 
             if (~DDR3_DQ[0] || ~DDR3_DQ[8]) begin
                 wstep <= wstep + 1'd1;
                 wlevel_cnt <= 0;
-                cycle <= FIVEB'(WLMRD/4-1);    // loop
+                cycle <= 5'd10;    // loop
             end else begin
                 wlevel_cnt <= wlevel_cnt + 1'b1;
                 // test WLEVEL_COUNT times before we commit
@@ -495,15 +495,15 @@ always @(posedge pclk) begin
                     {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
                     {BA[0], A[0][12:0]} <= MR1;      // A[7] is write-leveling
                 end else
-                    cycle <= FIVEB'(WLMRD/4-1);
+                    cycle <= 5'd10;
             end     
         end
-        {WRITE_LEVELING, FIVEB'((WLMRD+MRD)/4+6)}: begin
+        {WRITE_LEVELING, 5'd19}: begin
             // Turn on dynamic ODT
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             {BA[0], A[0][12:0]} <= MR2_RTT_WR;
         end
-        {WRITE_LEVELING, FIVEB'((WLMRD+MRD+MOD)/4+6)}: begin
+        {WRITE_LEVELING, 5'd22}: begin
             state <= READ_CALIB;                // now continue to read calibration
             cycle <= 0;
         end
@@ -511,7 +511,7 @@ always @(posedge pclk) begin
         // Read calibration
         // Issues BL8 read commands while adjusting rclkpos (0-3), rclksel (0-7)
         // until we see rburst pulse after the read. Then read calibration is achieved.
-        {READ_CALIB, FIVEB'(0)}: begin
+        {READ_CALIB, 5'd0}: begin
             $display("Entering READ CALIBRATION");
             // activate bank 0
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_BankActivate;
@@ -527,7 +527,7 @@ always @(posedge pclk) begin
     `endif
 `endif
         end
-        {READ_CALIB, FIVEB'(RCD/4)}: begin
+        {READ_CALIB, 5'd1}: begin
             // issue read
             $display("rclkpos=%d, rclksel=%d", rclkpos, rclksel);
             {nRAS[2], nCAS[2], nWE[2]} <= CMD_Read;
@@ -535,12 +535,12 @@ always @(posedge pclk) begin
             A[2][10] <= 1'b0;                   // NO auto precharge
             A[2][9:0] <= 0;                     // row address=0
         end
-        {READ_CALIB, FIVEB'(RCD/4+10)}: begin   // Allow 10 cycles for rburst signal
+        {READ_CALIB, 5'd11}: begin   // Allow 10 cycles for rburst signal
             if (rburst_seen != 2'b11) begin
                 rclksel <= rclksel + 3'b1;
                 rclkpos <= rclksel == 3'd7 ? rclkpos + 2'b1 : rclkpos;
                 rcalib_cnt <= 0;
-                cycle <= FIVEB'(RCD/4);         // loop
+                cycle <= 5'd1;         // loop
             end else begin
                 rcalib_cnt <= rcalib_cnt + 1'b1;
                 // test RCALIB_COUNT times before we commit
@@ -552,10 +552,10 @@ always @(posedge pclk) begin
                     BA[0] <= 0; A[0] <= 0;                          // bank 0, row 0
                     // exit read calib
                 end else 
-                    cycle <= FIVEB'(RCD/4);     // loop
+                    cycle <= 5'd1;     // loop
             end
         end
-        {READ_CALIB, FIVEB'(RCD/4+10+RP/4)}: begin
+        {READ_CALIB, 5'd12}: begin
             // Precharge is finished. Exit read calibration. Initialization is all done.
             $display("All initialization DONE...");
             busy <= 1'b0;
@@ -588,7 +588,7 @@ end
 always @(posedge pclk) begin
     if (rburst[0]) rburst_seen[0] <= 1'b1;
     if (rburst[1]) rburst_seen[1] <= 1'b1;
-    if ({state,cycle} == {READ_CALIB, FIVEB'(RCD/4)})   // when we send read calibration req.
+    if ({state,cycle} == {READ_CALIB, 5'd1})   // when we send read calibration req.
         rburst_seen <= 2'b0;
     if (~rst_lock_n) begin
         rburst_seen <= 2'b0;
@@ -603,7 +603,7 @@ end
 always @(posedge pclk) begin
     dqs_read <= 0;
     if ((state == READ || state == READ_CALIB) 
-            && cycle == FIVEB'(rclkpos+RCD/4+1)) begin
+            && cycle == (rclkpos + 3'd2)) begin
         dqs_read <= 4'b1111;
     end
 end
@@ -620,13 +620,10 @@ assign dlllock = 1'b1;
 `else
 // SCAL_EN=="false" means constant output of 
 // Every DLL step is about 0.025 ns. For 100Mhz, dllstep should be roughly 0.625/0.025=25
-DLL #(
-    .SCAL_EN("true"), .CODESCAL("101")     // 68-degree phase shift
-//    .SCAL_EN("false")                     // 90° phase shift
-) dll(
-    .CLKIN(fclk), .RESET(~resetn), .STOP(0), 
-    .UPDNCNTL(1'b0), .STEP(dllstep), .LOCK(dlllock)
-);
+// DLL replaced with constants (nextpnr has no DLL BEL).
+// dllstep=25 ~= 0.625ns delay at 0.025ns/step. dlllock forced high.
+assign dllstep = 8'd25;
+assign dlllock = 1'b1;
 `endif
 
 wire [2:0] dqs_waddr[1:0], dqs_raddr[1:0];
@@ -639,7 +636,7 @@ generate
     // DQSW0 is fclk delayed WSTEP
     // DQSW270 is fclk delayed WSTEP+DLLSTEP+180-degrees.
     for (genvar i0 = 0; i0 < 2; i0++) begin : gen_dqs_controller
-        DQS #(
+        dqs_leaf #(
             .DQS_MODE("X4"), .HWL("false")        // HWL=true: update1 same cycle as update0
         ) u_dqs (
             .FCLK(fclk), .PCLK(pclk), .DQSIN(DDR3_DQS[i0]), .RESET(~rst_lock_n), .HOLD(dqs_hold), 

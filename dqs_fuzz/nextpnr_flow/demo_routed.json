@@ -1,0 +1,355 @@
+{
+  "creator": "Next Generation Place and Route (Version 5e2718b)",
+  "modules": {
+    "top": {
+      "settings": {
+        "route": "00000000000000000000000000000001",
+        "router/tmg_ripup": "0 ",
+        "router1/useEstimate": "1 ",
+        "router1/fullCleanupReroute": "1 ",
+        "router1/cleanupReroute": "1 ",
+        "router1/maxIterCnt": "200",
+        "place": "00000000000000000000000000000001",
+        "placer1/startTemp": "1.000000",
+        "placer1/minBelsForGridPick": "64",
+        "placer1/netShareWeight": "0.000000",
+        "placer1/constraintWeight": "10.000000",
+        "placerHeap/cellPlacementTimeout": "8",
+        "placerHeap/noCtrlSet": "0 ",
+        "placerHeap/netShareWeight": "0.000000",
+        "placerHeap/parallelRefine": "0 ",
+        "pack": "00000000000000000000000000000001",
+        "synth": "00000000000000000000000000000001",
+        "frontend/top": "demo",
+        "placerHeap/timingWeight": "10 ",
+        "placerHeap/criticalityExponent": "2",
+        "placerHeap/beta": "0.900000",
+        "placerHeap/alpha": "0.100000",
+        "seed": "0011000101000001010110010010011001010011010110001001011110010011",
+        "arch.type": " ",
+        "arch.name": "himbaechel",
+        "router": "default",
+        "placer": "heap",
+        "auto_freq": "00000000000000000000000000000000",
+        "timing_driven": "00000000000000000000000000000001",
+        "target_freq": "12000000.000000",
+        "cst.filename": "demo.cst",
+        "packer.partno": "GW2A-LV18PG256C8/I7",
+        "packer.chipdb": "GW2A-18C",
+        "packer.arch": "himbaechel/gowin"
+      },
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "demo.v:1.1-3.10"
+      },
+      "ports": {
+        "y": {
+          "direction": "output",
+          "bits": [ 9532 ]
+        },
+        "d": {
+          "direction": "input",
+          "bits": [ 9531 ]
+        },
+        "c": {
+          "direction": "input",
+          "bits": [ 9530 ]
+        },
+        "b": {
+          "direction": "input",
+          "bits": [ 9529 ]
+        },
+        "a": {
+          "direction": "input",
+          "bits": [ 9528 ]
+        }
+      },
+      "cells": {
+        "GSR": {
+          "hide_name": 0,
+          "type": "GSR",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X50Y27/GSR"
+          },
+          "port_directions": {
+            "GSRI": "input"
+          },
+          "connections": {
+            "GSRI": [ 9557 ]
+          }
+        },
+        "$PACKER_VCC_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_VCC",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/VCC"
+          },
+          "port_directions": {
+            "V": "output"
+          },
+          "connections": {
+            "V": [ 9557 ]
+          }
+        },
+        "$PACKER_GND_DRV": {
+          "hide_name": 1,
+          "type": "GOWIN_GND",
+          "parameters": {
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000010",
+            "NEXTPNR_BEL": "X0Y0/GND"
+          },
+          "port_directions": {
+            "G": "output"
+          },
+          "connections": {
+            "G": [ 9558 ]
+          }
+        },
+        "y_OBUF_O_I_LUT4_F": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "1111100010001000"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000001",
+            "NEXTPNR_BEL": "X6Y53/LUT5",
+            "src": "/usr/bin/../share/yosys/gowin/cells_map.v:147.23-148.48",
+            "module_not_derived": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "I3": "input",
+            "I2": "input",
+            "I1": "input",
+            "I0": "input",
+            "F": "output"
+          },
+          "connections": {
+            "I3": [ 9543 ],
+            "I2": [ 9541 ],
+            "I1": [ 9539 ],
+            "I0": [ 9536 ],
+            "F": [ 9545 ]
+          }
+        },
+        "y_OBUF_O": {
+          "hide_name": 0,
+          "type": "OBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X55Y25/IOBB",
+            "src": "demo.v:1.49-1.50",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9532 ],
+            "I": [ 9545 ]
+          }
+        },
+        "d_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X6Y54/IOBA",
+            "src": "demo.v:1.34-1.35",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9543 ],
+            "I": [ 9531 ]
+          }
+        },
+        "c_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X1Y54/IOBA",
+            "src": "demo.v:1.31-1.32",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9541 ],
+            "I": [ 9530 ]
+          }
+        },
+        "b_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X3Y54/IOBA",
+            "src": "demo.v:1.28-1.29",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9539 ],
+            "I": [ 9529 ]
+          }
+        },
+        "a_IBUF_I": {
+          "hide_name": 0,
+          "type": "IBUF",
+          "parameters": {
+            "NET_I": "NET",
+            "NET_O": "NET"
+          },
+          "attributes": {
+            "BEL_STRENGTH": "00000000000000000000000000000101",
+            "NEXTPNR_BEL": "X12Y54/IOBB",
+            "src": "demo.v:1.25-1.26",
+            "keep": "00000000000000000000000000000001"
+          },
+          "port_directions": {
+            "O": "output",
+            "I": "input"
+          },
+          "connections": {
+            "O": [ 9536 ],
+            "I": [ 9528 ]
+          }
+        }
+      },
+      "netnames": {
+        "$PACKER_GND": {
+          "hide_name": 1,
+          "bits": [ 9558 ] ,
+          "attributes": {
+            "ROUTING": " "
+          }
+        },
+        "$PACKER_VCC": {
+          "hide_name": 1,
+          "bits": [ 9557 ] ,
+          "attributes": {
+            "ROUTING": "X50Y27/C4;X50Y27/C4/E230;1;X50Y27/E230;X50Y27/E230/VCC;1;X50Y27/VCC;;1"
+          }
+        },
+        "y": {
+          "hide_name": 0,
+          "bits": [ 9532 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "demo.v:1.49-1.50"
+          }
+        },
+        "y_OBUF_O_I": {
+          "hide_name": 0,
+          "bits": [ 9545 ] ,
+          "attributes": {
+            "ROUTING": "X6Y53/F5;;1;X6Y53/S830;X6Y53/S830/F5;1;X6Y48/E830;X6Y48/E830/N838;1;X14Y48/E830;X14Y48/E830/E838;1;X22Y48/N830;X22Y48/N830/E838;1;X22Y40/N800;X22Y40/N800/N838;1;X22Y32/N800;X22Y32/N800/N808;1;X22Y24/E800;X22Y24/E800/N808;1;X30Y24/E800;X30Y24/E800/E808;1;X38Y24/E800;X38Y24/E800/E808;1;X46Y24/E810;X46Y24/E810/E808;1;X54Y24/E100;X54Y24/E100/E818;1;X55Y24/S200;X55Y24/S200/E101;1;X55Y25/D1;X55Y25/D1/S201;1"
+          }
+        },
+        "a_IBUF_I_O[3]": {
+          "hide_name": 0,
+          "bits": [ 9543 ] ,
+          "attributes": {
+            "ROUTING": "X6Y54/F6;;1;X6Y54/N260;X6Y54/N260/F6;1;X6Y53/D5;X6Y53/D5/N261;1",
+            "src": "/usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21",
+            "force_downto": "00000000000000000000000000000001"
+          }
+        },
+        "d": {
+          "hide_name": 0,
+          "bits": [ 9531 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "demo.v:1.34-1.35"
+          }
+        },
+        "a_IBUF_I_O[2]": {
+          "hide_name": 0,
+          "bits": [ 9541 ] ,
+          "attributes": {
+            "ROUTING": "X1Y54/F6;;1;X1Y54/W830;X1Y54/W830/F6;1;X6Y54/S260;X6Y54/S260/E838;1;X6Y53/X05;X6Y53/X05/N262;1;X6Y53/C5;X6Y53/C5/X05;1",
+            "src": "/usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21",
+            "force_downto": "00000000000000000000000000000001"
+          }
+        },
+        "c": {
+          "hide_name": 0,
+          "bits": [ 9530 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "demo.v:1.31-1.32"
+          }
+        },
+        "a_IBUF_I_O[1]": {
+          "hide_name": 0,
+          "bits": [ 9539 ] ,
+          "attributes": {
+            "ROUTING": "X3Y54/F6;;1;X3Y54/EW10;X3Y54/EW10/F6;1;X4Y54/E250;X4Y54/E250/E111;1;X6Y54/N250;X6Y54/N250/E252;1;X6Y53/B5;X6Y53/B5/N251;1",
+            "src": "/usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21",
+            "force_downto": "00000000000000000000000000000001"
+          }
+        },
+        "b": {
+          "hide_name": 0,
+          "bits": [ 9529 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "demo.v:1.28-1.29"
+          }
+        },
+        "a_IBUF_I_O[0]": {
+          "hide_name": 0,
+          "bits": [ 9536 ] ,
+          "attributes": {
+            "ROUTING": "X12Y54/Q6;;1;X12Y54/SN20;X12Y54/SN20/Q6;1;X12Y53/W820;X12Y53/W820/N121;1;X4Y53/E270;X4Y53/E270/W828;1;X6Y53/A5;X6Y53/A5/E272;1",
+            "src": "/usr/bin/../share/yosys/gowin/cells_map.v:130.20-130.21",
+            "force_downto": "00000000000000000000000000000001"
+          }
+        },
+        "a": {
+          "hide_name": 0,
+          "bits": [ 9528 ] ,
+          "attributes": {
+            "ROUTING": " ",
+            "src": "demo.v:1.25-1.26"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+//
+//Written by GowinSynthesis
+//Tool Version: V1.9.12.04(89079)
+//Device: GW2A-18
+//Device Version: C
+//Part Number: GW2A-LV18PG256C8/I7
+//Device-Package: GW2A-18C-PBGA256
+//Sun Nov 15 15:34:47 2026
+
+//Source file index table:
+//file0 "\/home/bismillah/Projects/NIPU/dqs_fuzz/tests/test_11_in_WSTEP.v"
+`timescale 100 ps/100 ps
+module test_11_in_WSTEP (
+  clk,
+  dqs_in,
+  out0,
+  out1
+)
+;
+input clk;
+input dqs_in;
+output out0;
+output out1;
+wire clk_d;
+wire dqs_in_d;
+wire dll_lock;
+wire out0_d;
+wire dqs0_2_DQSW0;
+wire dqs0_2_DQSW270;
+wire out1_d;
+wire dqs0_2_RVALID;
+wire dqs0_2_RBURST;
+wire dqs0_2_RFLAG;
+wire dqs0_2_WFLAG;
+wire [7:0] dll_step;
+wire [2:0] RPOINT;
+wire [2:1] WPOINT;
+wire VCC;
+wire GND;
+  IBUF clk_ibuf (
+    .O(clk_d),
+    .I(clk) 
+);
+  IBUF dqs_in_ibuf (
+    .O(dqs_in_d),
+    .I(dqs_in) 
+);
+  OBUF out0_obuf (
+    .O(out0),
+    .I(out0_d) 
+);
+  OBUF out1_obuf (
+    .O(out1),
+    .I(out1_d) 
+);
+  DLL dll_inst (
+    .STEP(dll_step[7:0]),
+    .LOCK(dll_lock),
+    .UPDNCNTL(GND),
+    .STOP(GND),
+    .CLKIN(clk_d),
+    .RESET(GND) 
+);
+  DQS dqs0 (
+    .DQSR90(out0_d),
+    .DQSW0(dqs0_2_DQSW0),
+    .DQSW270(dqs0_2_DQSW270),
+    .RPOINT(RPOINT[2:0]),
+    .WPOINT({WPOINT[2:1],out1_d}),
+    .RVALID(dqs0_2_RVALID),
+    .RBURST(dqs0_2_RBURST),
+    .RFLAG(dqs0_2_RFLAG),
+    .WFLAG(dqs0_2_WFLAG),
+    .DQSIN(dqs_in_d),
+    .DLLSTEP(dll_step[7:0]),
+    .WSTEP({VCC,VCC,VCC,VCC,VCC,VCC,VCC,VCC}),
+    .READ({GND,GND,GND,GND}),
+    .RLOADN(VCC),
+    .RMOVE(GND),
+    .RDIR(GND),
+    .WLOADN(VCC),
+    .WMOVE(GND),
+    .WDIR(GND),
+    .HOLD(GND),
+    .RCLKSEL({GND,GND,GND}),
+    .PCLK(clk_d),
+    .FCLK(clk_d),
+    .RESET(GND) 
+);
+defparam dqs0.DQS_MODE="X4";
+defparam dqs0.HWL="false";
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+  GSR GSR (
+    .GSRI(VCC) 
+);
+endmodule /* test_11_in_WSTEP */

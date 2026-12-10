@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-synthesis-project>
+<Project>
+    <Version>beta</Version>
+    <Device id="GW2A-18C" package="PBGA256" speed="8" partNumber="GW2A-LV18PG256C8/I7"/>
+    <FileList>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_test_top.sv" type="verilog"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/ddr3_controller.v" type="verilog"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/gowin_rpll.v" type="verilog"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_tx.sv" type="verilog"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/uart_rx.sv" type="verilog"/>
+        <File path="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/prims.v" type="verilog"/>
+    </FileList>
+    <OptionList>
+        <Option type="disable_insert_pad" value="0"/>
+        <Option type="dsp_style" value="auto"/>
+        <Option type="global_freq" value="100.000"/>
+        <Option type="looplimit" value="2000"/>
+        <Option type="map_option" value="1"/>
+        <Option type="max_fanout" value="1000"/>
+        <Option type="netlist_hierarchy" value="1"/>
+        <Option type="opt_goal" value="auto"/>
+        <Option type="output_file" value="/home/bismillah/Projects/NIPU/NIPU_FPGA/src/build_out/ddr3_test_top/impl/gwsynthesis/ddr3_test_top.vg"/>
+        <Option type="print_all_synthesis_warning" value="0"/>
+        <Option type="ram_rw_check" value="0"/>
+        <Option type="ram_style" value="auto"/>
+        <Option type="rom_style" value="auto"/>
+        <Option type="shift_reg" value="auto"/>
+        <Option type="top_module" value="ddr3_test_top"/>
+        <Option type="vcc" value="1.0"/>
+        <Option type="verilog_language" value="sysv-2017"/>
+        <Option type="vhdl_language" value="vhdl-1993"/>
+    </OptionList>
+</Project>
