@@ -88,7 +88,7 @@ module nipu_top (
     // Both MAC paths are built; cfg[0] selects int vs float at runtime.
     // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
     // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
-    network #(.USE_FLOAT(1'b0), .INT_EN(1'b1)) u_network (
+    network #(.USE_FLOAT(1'b1), .INT_EN(1'b1), .FLOAT_ROWS(1)) u_network (
         .clk(clk_100m), .rst_n(sys_rst_n), .cfg(cfg_reg),
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata),
         .start(net_start), .c_mem(net_c_mem), .done(net_done),

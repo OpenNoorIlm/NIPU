@@ -305,17 +305,27 @@ write-leveling and read-calibration. The `clean_addr` fix in `nipu_top.sv`
 strips the OP bits so reads/writes address the same DDR3 cell. See `docs/DDR3.md`
 and `docs/DDR3_BIG_CORRECTION.md`.
 
-`nipu_top.sv` uses **DDR3 as main memory** (operands, weights, results) while
-**BSRAM** holds the on-chip MAC operand/result storage (`a_mem`/`b_mem`/`c_reg`
-in `sparse/network.sv`, plus the `memory/bram_buffer.sv` scratchpad). The DMA
-engine streams 32-word blocks from DDR3 into the BSRAM operand buffers, runs
-the MAC array, and writes the 32-word result back to DDR3.
+`nipu_top.sv` uses a hybrid map: addresses below 32K words live in the
+on-chip **BSRAM** scratchpad (`bram_ctrl`), higher addresses go to **DDR3**.
+**BSRAM** also holds the MAC operand/result storage (`a_mem`/`b_mem`/`c_reg`
+in `sparse/network.sv`). The DMA engine streams 32-word blocks from memory
+into the BSRAM operand buffers, runs the MAC array, and writes the 32-word
+result back.
 
-Because the GW2A-18C cannot fit both the 16 int and 16 float MACs together with
-the DDR3 controller, there are two test bitstreams:
+The GW2A-18C fits both paths in one bitstream when only row 0 carries the
+float MAC (`FLOAT_ROWS=1`): `NIPU_FPGA_both.fs` runs the whole sweep
+(21/21 passed), with `cfg[0]` selecting int or float at runtime. The two
+split bitstreams remain available:
 `NIPU_FPGA/impl/pnr/NIPU_FPGA_int.fs` (IN1–IN16 sweep) and
 `NIPU_FPGA/impl/pnr/NIPU_FPGA_float.fs` (FP4–BF16 sweep); run
-`scripts/test_formats.py int` / `float` against the matching one.
+`scripts/test_formats.py int` / `float` / `all` against the matching one.
+
+Hardware results (Tang Primer 20K): **IN1–IN16 all pass**,
+**FP4, FP6, FP8 e4m3, FP8 e5m2, BF16 all pass**, and the combined
+bitstream passes all 21. The MAC datapath runs on
+a clock enable (6.25 MHz effective) because the float MAC path does not
+meet 100 MHz timing. Debugging notes and root causes are in
+`docs/HARDWARE_BRINGUP.md`; `scripts/build_nipu.tcl` builds a bitstream.
 
 ---
 
@@ -329,6 +339,8 @@ the DDR3 controller, there are two test bitstreams:
 | Levels hierarchy (collector/grid/chain) | ✅ done |
 | Independent controller (packet protocol) | ✅ done |
 | UART TX/RX | ✅ done |
+| IN1–IN16 on hardware | ✅ verified |
+| FP4/FP6/FP8/BF16 on hardware | ✅ verified |
 | DDR3 write/read path | ✅ works on board |
 | Open-source routing (write path) | ✅ proven |
 | Open-source routing (read path) | ✅ routes + packs (hardware bring-up pending) |

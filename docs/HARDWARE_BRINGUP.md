@@ -3,6 +3,31 @@
 Lessons from getting the MAC array to produce correct results on the
 Tang Primer 20K (GW2A-18C). Each item was a real bug found on silicon.
 
+## Results
+
+| Build | Formats | Hardware result |
+|-------|---------|-----------------|
+| `NIPU_FPGA_int.fs` | IN1–IN16 | 16/16 pass |
+| `NIPU_FPGA_float.fs` (FLOAT_ROWS=1) | FP4, FP6, FP8 e4m3, FP8 e5m2, BF16 | 5/5 pass |
+| `NIPU_FPGA_both.fs` (USE_FLOAT+INT_EN, FLOAT_ROWS=1) | both, selected by `cfg[0]` | 21/21 pass |
+
+Extra data checks on the int build: `3*5=15`, `7*9=63` (IN8),
+`0x1234*1=0x0234` (IN12, bit 11 is 0 so it is positive), `-2*3=-6`.
+
+## Debugging method
+
+The board has no logic analyzer connection, so the design
+self-instruments:
+
+- The UART read path can return internal signals for a special address
+  (see "Debug probe" below), so a Python script can read out what a
+  register holds after a run.
+- A marker value written to the result address before a run shows
+  whether the DMA's write-back stage was reached at all.
+- Each hypothesis was first reproduced in a Questa testbench of the
+  exact hardware path (DMA + BSRAM model + network), then fixed in RTL
+  and confirmed on the board.
+
 ## 1. Hybrid memory map
 
 The DDR3 read capture in `nipu_top` is placement-marginal, so low
@@ -76,7 +101,14 @@ memory:
 
 This is what isolated "operands are fine but the accumulator is 0".
 
-## 8. Build
+## 8. UART test-harness artifact
+
+The status-letter sender is active until the first read request. A
+letter still in flight can be glued to the first data word, so the very
+first read after boot can look shifted. `test_formats.py` now does one
+warm-up read and keeps the last four hex chars of over-long lines.
+
+## 9. Build
 
 `scripts/build_nipu.tcl` builds in a scratch directory and copies the
 bitstream to `NIPU_FPGA/impl/pnr/NIPU_FPGA.fs`. The int/float split is
