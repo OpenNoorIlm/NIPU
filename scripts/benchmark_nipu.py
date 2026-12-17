@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Benchmark NIPU on real hardware over UART.
+
+Measures:
+  1. round-trip latency  - write operands, start, read the result block
+  2. integer exactness   - IN1..IN16 random vectors vs a bit-exact model
+  3. float accuracy      - FP4/FP6/FP8/BF16 quantization error vs exact math
+  4. 4x4 matmul          - NIPU block product vs numpy
+
+Usage: python3 scripts/benchmark_nipu.py [port]
+Writes docs/BENCHMARKS.md with the results.
+"""
+import math
+import random
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import serial
+
+PORT = sys.argv[1] if len(sys.argv) > 1 else "/dev/ttyUSB0"
+OP_WRITE, OP_START, OP_READ, OP_CONFIG = 0x0, 0x10000, 0x20000, 0x30000
+
+FORMATS = [  # (label, exp_w, mant_w, has_inf, encoding of 1.0)
+    ("FP4 e2m1", 2, 1, 0),
+    ("FP6 e3m2", 3, 2, 0),
+    ("FP8 e4m3", 4, 3, 0),
+    ("FP8 e5m2", 5, 2, 1),
+    ("BF16", 8, 7, 1),
+]
+
+
+# ---------------------------------------------------------------- link layer
+class Nipu:
+    def __init__(self, port):
+        self.ser = serial.Serial(port, 115200, timeout=0.5)
+        self.ser.dtr = False
+        self.ser.rts = False
+        time.sleep(4)
+        self.ser.reset_input_buffer()
+        if len(self.read_block(0)) < 32:  # warm-up also proves the board answers
+            raise SystemExit("board not responding over UART - power cycle it?")
+        self.ser.reset_input_buffer()
+
+    def pkt(self, addr, data):
+        self.ser.write(bytes([0xAA]) + addr.to_bytes(4, "big") + data.to_bytes(2, "big"))
+
+    def write_word(self, addr, data):
+        self.pkt(addr, data)
+
+    def config(self, cfg):
+        self.pkt(OP_CONFIG, cfg)
+
+    def start(self, src=0):
+        self.pkt(OP_START | src, 0)
+
+    def read_block(self, addr, count=32, timeout=1.5, retries=2):
+        """Read a block; retries when the stream is short or shifted."""
+        for _ in range(retries + 1):
+            self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
+            words, t0 = [], time.time()
+            while len(words) < count and time.time() - t0 < timeout:
+                line = self.ser.readline().decode("ascii", errors="ignore").strip()
+                if len(line) > 4 and all(c in "0123456789abcdefABCDEF" for c in line):
+                    words += [int(line[i:i + 4], 16) for i in range(0, len(line) - 3, 4)]
+                elif len(line) == 4 and all(c in "0123456789abcdefABCDEF" for c in line):
+                    words.append(int(line, 16))
+            if len(words) >= count:
+                return words[:count]
+            self.ser.timeout = 0.1            # drain the rest of a broken stream
+            while self.ser.readline():
+                pass
+            self.ser.timeout = 0.5
+        return words
+
+    def run(self, cfg, a_vec, b_vec):
+        """Write cfg + 16 A + 16 B words, start, return the 32-word C block."""
+        self.config(cfg)
+        for i in range(16):
+            self.write_word(i, a_vec[i])
+        for i in range(16):
+            self.write_word(16 + i, b_vec[i])
+        self.start()
+        time.sleep(0.01)
+        return self.read_block(32)
+
+
+# ---------------------------------------------------------------- models
+def int_expected(a, b, width):
+    mask = (1 << width) - 1
+
+    def eff(v):
+        s = (v >> (width - 1)) & 1
+        return (v & mask) | (~mask & (0xFFFF if s else 0)) & 0xFFFF
+
+    ae, be = eff(a & 0xFFFF), eff(b & 0xFFFF)
+    sa = ae - 0x10000 if ae & 0x8000 else ae
+    sb = be - 0x10000 if be & 0x8000 else be
+    return (sa * sb) & 0xFFFFFFFF
+
+
+def decode(v, e, m, has_inf):
+    exp_max, mant_max = (1 << e) - 1, (1 << m) - 1
+    bias = (exp_max - 1) >> 1
+    sign = (v >> (e + m)) & 1
+    ef = (v >> m) & exp_max
+    mf = v & mant_max
+    if ef == exp_max:
+        val = math.inf if (has_inf and mf == 0) else math.nan
+    elif ef == 0:
+        val = (mf / (1 << m)) * 2.0 ** (1 - bias) if mf else 0.0
+    else:
+        val = (1 + mf / (1 << m)) * 2.0 ** (ef - bias)
+    return -val if sign else val
+
+
+def encode_best(value, e, m, has_inf):
+    """Closest encoding to value (brute force; ties -> larger mantissa)."""
+    best, best_err = 0, float("inf")
+    for v in range(1 << (e + m + 1)):
+        d = decode(v, e, m, has_inf)
+        if math.isnan(d):
+            continue
+        err = abs(d - value)
+        if err <= best_err:
+            best, best_err = v, err
+    return best
+
+
+# ---------------------------------------------------------------- benches
+def bench_latency(nipu, n=10):
+    times, write_t, read_t = [], [], []
+    for _ in range(n):
+        t0 = time.perf_counter()
+        nipu.config(0x0010)                       # IN8
+        for i in range(16):
+            nipu.write_word(i, 1)
+        for i in range(16):
+            nipu.write_word(16 + i, 1)
+        t1 = time.perf_counter()
+        nipu.start()
+        time.sleep(0.01)
+        t2 = time.perf_counter()
+        nipu.read_block(32)
+        t3 = time.perf_counter()
+        times.append(t3 - t0)
+        write_t.append(t1 - t0)
+        read_t.append(t3 - t2)
+    return {
+        "runs": n,
+        "mean_ms": statistics.mean(times) * 1e3,
+        "min_ms": min(times) * 1e3,
+        "max_ms": max(times) * 1e3,
+        "write_ms": statistics.mean(write_t) * 1e3,
+        "read_ms": statistics.mean(read_t) * 1e3,
+    }
+
+
+def bench_int(nipu, cases=15):
+    out = []
+    rng = random.Random(1)
+    for w in range(1, 17):
+        cfg = (w << 1)
+        bad = 0
+        for _ in range(cases):
+            a = rng.getrandbits(16)
+            b = rng.getrandbits(16)
+            av = [a] + [0] * 15
+            bv = [b] + [0] * 15
+            c = nipu.run(cfg, av, bv)
+            got = c[0] if c else None
+            exp = int_expected(a, b, w) & 0xFFFF
+            if got != exp:
+                bad += 1
+        out.append((w, cases, bad))
+    return out
+
+
+def bench_float(nipu, cases=12):
+    out = []
+    rng = random.Random(2)
+    for label, e, m, inf in FORMATS:
+        cfg = 1 | (e << 5) | (m << 9) | (inf << 13)
+        errs = []
+        exact = 0
+        for _ in range(cases):
+            av_enc = rng.getrandbits(e + m + 1)
+            bv_enc = rng.getrandbits(e + m + 1)
+            a = decode(av_enc, e, m, inf)
+            b = decode(bv_enc, e, m, inf)
+            if math.isnan(a) or math.isnan(b):
+                continue
+            c = nipu.run(cfg, [av_enc] + [0] * 15, [bv_enc] + [0] * 15)
+            got = decode(c[0], e, m, inf) if c else math.nan
+            want = a * b
+            if math.isnan(got):
+                continue
+            denom = max(abs(want), 1e-6)
+            errs.append(abs(got - want) / denom)
+            exact += (got == want)
+        out.append((label, len(errs), exact,
+                    statistics.mean(errs) if errs else 0.0,
+                    max(errs) if errs else 0.0))
+    return out
+
+
+def bench_matmul(nipu, trials=3):
+    """4x4 block product (one NIPU start) x trials, checked against numpy."""
+    try:
+        import numpy as np
+    except ImportError:
+        return None
+    rng = random.Random(3)
+    times = []
+    ok = 0
+    for _ in range(trials):
+        A = [[rng.randint(-120, 120) for _ in range(4)] for _ in range(4)]
+        B = [[rng.randint(-120, 120) for _ in range(4)] for _ in range(4)]
+        a_flat = [x & 0xFFFF for row in A for x in row]
+        b_flat = [B[k][j] & 0xFFFF for k in range(4) for j in range(4)]   # row-major B
+        t0 = time.perf_counter()
+        c = nipu.run(0x0018, a_flat, b_flat)          # IN12
+        dt = time.perf_counter() - t0
+        times.append(dt)
+        ref = (np.array(A, dtype=np.int64) @ np.array(B, dtype=np.int64)).flatten()
+        # each 32-bit result occupies two 16-bit words: low half first
+        if [c[2 * i] & 0xFFFF for i in range(16)] == [int(v) & 0xFFFF for v in ref]:
+            ok += 1
+    return {"trials": trials, "correct": ok,
+            "mean_ms": statistics.mean(times) * 1e3}
+
+
+def main():
+    nipu = Nipu(PORT)
+    lines = ["# NIPU benchmarks (on hardware)", "",
+             f"Board: Tang Primer 20K (GW2A-18C), UART 115200, {time.strftime('%Y-%m-%d')}", ""]
+
+    lat = bench_latency(nipu)
+    print("latency", lat)
+    lines += ["## 1. Control and compute round trip (IN8, A=B=ones)", "",
+              f"- runs: {lat['runs']}",
+              f"- mean: {lat['mean_ms']:.2f} ms   min {lat['min_ms']:.2f}   max {lat['max_ms']:.2f}",
+              f"- operand write phase: {lat['write_ms']:.2f} ms",
+              f"- result read phase:   {lat['read_ms']:.2f} ms",
+              "- one run = 33 words in, 1 start, 32 words out over 115200 baud",
+              ""]
+
+    ints = bench_int(nipu)
+    print("int", ints)
+    lines += ["## 2. Integer exactness (random vectors, vs bit-exact model)", "",
+              "| width | cases | mismatches |", "|---|---|---|"]
+    lines += [f"| IN{w} | {c} | {b} |" for w, c, b in ints]
+    lines += [""]
+
+    floats = bench_float(nipu)
+    print("float", floats)
+    lines += ["## 3. Float accuracy (random values, vs exact product)", "",
+              "| format | cases | exact | mean rel. err | max rel. err |", "|---|---|---|---|---|"]
+    lines += [f"| {l} | {n} | {x} | {me*100:.2f}% | {mx*100:.2f}% |"
+              for l, n, x, me, mx in floats]
+    lines += [""]
+
+    mm = bench_matmul(nipu)
+    print("matmul", mm)
+    if mm:
+        lines += ["## 4. 4x4 matrix product (one start = 64 MACs)", "",
+                  f"- trials: {mm['trials']}   correct vs numpy: {mm['correct']}",
+                  f"- mean round trip: {mm['mean_ms']:.2f} ms",
+                  f"- effective: {64 / (mm['mean_ms'] / 1e3) / 1e6:.3f} MMAC/s over UART",
+                  ""]
+
+    out = Path(__file__).resolve().parent.parent / "docs" / "BENCHMARKS.md"
+    out.write_text("\n".join(lines) + "\n")
+    print("wrote", out)
+    nipu.ser.close()
+
+
+if __name__ == "__main__":
+    main()

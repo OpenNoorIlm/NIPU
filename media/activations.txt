@@ -1,0 +1,8 @@
+# Custom activations: name = C-like expression over x
+# (loaded at runtime, in addition to the built-in ones)
+mish       = x*tanh(log(1+exp(x)))
+swish_1.7  = x*sigmoid(1.702*x)
+gaussian   = exp(-x^2)
+softsign   = x/(1+abs(x))
+bent       = (sqrt(x^2+1)-1)/2 + x
+sine_mix   = x*sin(x)

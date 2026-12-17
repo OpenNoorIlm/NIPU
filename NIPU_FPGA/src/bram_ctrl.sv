@@ -30,7 +30,9 @@ module bram_ctrl (
                     else if (wr) begin mem[addr[AW-1:0]] <= din; end
                 end
                 BUSY_ST: begin busy <= 1'b1; state <= READY_ST; end
-                READY_ST: begin busy <= 1'b0; data_ready <= 1'b1; dout <= mem[addr_r]; state <= IDLE; end
+                // keep busy high through READY_ST: a requester that sees
+                // !busy must be looking at IDLE, where rd is accepted
+                READY_ST: begin data_ready <= 1'b1; dout <= mem[addr_r]; state <= IDLE; end
             endcase
         end
     end
