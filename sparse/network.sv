@@ -1,5 +1,7 @@
 module network #(
-    parameter bit USE_FLOAT = 1'b0
+    parameter bit USE_FLOAT = 1'b0,
+    parameter bit INT_EN    = 1'b1,
+    parameter int FLOAT_ROWS = 4   // MAC rows built with the float path
 )(
     input  logic        clk, rst_n,
     input  logic [15:0] cfg,
@@ -45,7 +47,8 @@ module network #(
     generate
         for (pi = 0; pi < 4; pi++) begin : MAC_ROW
             for (pj = 0; pj < 4; pj++) begin : MAC_COL
-                mac #(.USE_FLOAT(USE_FLOAT)) m (
+                mac #(.USE_FLOAT(USE_FLOAT && (pi < FLOAT_ROWS)),
+                      .USE_INT(INT_EN || (USE_FLOAT && (pi >= FLOAT_ROWS)))) m (
                     .clk(clk), .rst_n(rst_n), .clear(start),
                     .cfg(cfg),
                     .a_val(comp_val[pi]),

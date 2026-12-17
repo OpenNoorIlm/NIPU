@@ -24,20 +24,22 @@ module nipu_top (
     logic ddr3_rd, ddr3_wr; logic [26:0] ddr3_addr; logic [15:0] ddr3_din, ddr3_dout;
     logic ddr3_data_ready, ddr3_busy, write_level_done, read_calib_done;
 
-    // Use On-Chip BRAM (No calibration required!)
-    bram_ctrl u_bram (
+    // Main memory: real DDR3 SDRAM (16-bit). The MAC operand/result storage
+    // remains on-chip BSRAM inside `network` (a_mem/b_mem/c_reg).
+    ddr3_controller #(.ROW_WIDTH(14), .COL_WIDTH(10)) u_ddr3 (
         .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n),
-        .rd(ddr3_rd), .wr(ddr3_wr), .refresh(1'b0), .addr(ddr3_addr), 
-        .din(ddr3_din), .dout(ddr3_dout),
+        .rd(ddr3_rd), .wr(ddr3_wr), .refresh(1'b0), .addr(ddr3_addr),
+        .din(ddr3_din), .dout(ddr3_dout), .dout128(),
         .data_ready(ddr3_data_ready), .busy(ddr3_busy),
-        .write_level_done(write_level_done), .read_calib_done(read_calib_done)
+        .write_level_done(write_level_done), .wstep(),
+        .read_calib_done(read_calib_done),
+        .rclkpos(), .rclksel(), .debug(),
+        .DDR3_DQ(DDR3_DQ), .DDR3_DQS(DDR3_DQS),
+        .DDR3_A(DDR3_A), .DDR3_BA(DDR3_BA),
+        .DDR3_nRAS(DDR3_nRAS), .DDR3_nCAS(DDR3_nCAS), .DDR3_nWE(DDR3_nWE), .DDR3_nCS(DDR3_nCS),
+        .DDR3_CK(DDR3_CK), .DDR3_CKE(DDR3_CKE), .DDR3_nRESET(DDR3_nRESET),
+        .DDR3_DM(DDR3_DM), .DDR3_ODT(DDR3_ODT)
     );
-
-    // Tie off DDR3 pins to prevent synthesis errors
-    assign DDR3_A = '0;  assign DDR3_BA = '0;
-    assign DDR3_nCS = 1'b1; assign DDR3_nRAS = 1'b1; assign DDR3_nCAS = 1'b1; assign DDR3_nWE = 1'b1;
-    assign DDR3_CK = 1'b0;  assign DDR3_CKE = 1'b0; assign DDR3_ODT = 1'b0; assign DDR3_nRESET = 1'b1;
-    assign DDR3_DM = '0; assign DDR3_DQ = 16'bz; assign DDR3_DQS = 2'bzz;
 
     logic dma_start, dma_done, net_we, net_sel, net_start, net_done;
     logic [3:0] net_addr; logic [15:0] net_wdata; logic [511:0] net_c_mem;
@@ -51,9 +53,13 @@ module nipu_top (
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done)
     );
 
-    // Hardcoded INT12 precision so MACs don't multiply by zero
-    network #(.USE_FLOAT(1'b0)) u_network (
-        .clk(clk_100m), .rst_n(sys_rst_n), .cfg(16'h0018),
+    // Runtime precision config (OP_CONFIG packet). Default: INT12.
+    logic [15:0] cfg_reg;
+    // Both MAC paths are built; cfg[0] selects int vs float at runtime.
+    // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
+    // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
+    network #(.USE_FLOAT(1'b1), .INT_EN(1'b0), .FLOAT_ROWS(1)) u_network (
+        .clk(clk_100m), .rst_n(sys_rst_n), .cfg(cfg_reg),
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata),
         .start(net_start), .c_mem(net_c_mem), .done(net_done)
     );
@@ -69,6 +75,7 @@ module nipu_top (
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin 
             state <= IDLE; dma_start <= 0; uart_wr <= 0; read_req_flag <= 0;
+            cfg_reg <= 16'h0018;   // INT12 default
         end else begin
             dma_start <= 0; uart_wr <= 0; read_req_flag <= 0;
             case (state)
@@ -85,7 +92,7 @@ module nipu_top (
                             if (!ddr3_busy) begin uart_addr <= clean_addr; uart_din <= pkt_data; uart_wr <= 1; state <= IDLE; end
                         end
                         OP_START: begin dma_src_addr <= clean_addr; dma_start <= 1; state <= IDLE; end
-                        OP_CONFIG: state <= IDLE;
+                        OP_CONFIG: begin cfg_reg <= pkt_data; state <= IDLE; end
                         OP_READ: begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end
                     endcase
                 end

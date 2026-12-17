@@ -452,7 +452,9 @@ always @(posedge pclk) begin
         // Write Leveling
         // After tWLDQSEN(25nck), drive DQS low. After tWLMRD (40nCK), pulse DQS, then after tWLO (7.2ns) feedback is provide on prime DQ
         {WRITE_LEVELING, FIVEB'(0)}: begin
+            `ifdef SIM
             $display("Entering WRITE LEVELING");
+            `endif
             // enter write leveling mode
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
             // MR1[9,6,2]=001, RTT_NOM=60ohm, as dynamic ODT is not available in write leveling
@@ -473,7 +475,9 @@ always @(posedge pclk) begin
             dqs_oen[0:3] <= 4'b0;
         end
         {WRITE_LEVELING, FIVEB'(WLMRD/4)}: begin
+            `ifdef SIM
             $display("wstep=%d", wstep);
+            `endif
             dqs_out[0:7] <= 8'b1010_1010;       // provide a test pulse
             dqs_oen[0:3] <= 4'b0;                    
         end
@@ -489,7 +493,9 @@ always @(posedge pclk) begin
                 wlevel_cnt <= wlevel_cnt + 1'b1;
                 // test WLEVEL_COUNT times before we commit
                 if (wlevel_cnt == NIB'(WLEVEL_COUNT-1'b1)) begin
+                    `ifdef SIM
                     $display("Write leveling process finished.");
+                    `endif
                     wlevel_done <= 1'b1;
                     // Exit write leveling mode
                     {nRAS[0], nCAS[0], nWE[0]} <= CMD_SetModeReg;
@@ -512,7 +518,9 @@ always @(posedge pclk) begin
         // Issues BL8 read commands while adjusting rclkpos (0-3), rclksel (0-7)
         // until we see rburst pulse after the read. Then read calibration is achieved.
         {READ_CALIB, FIVEB'(0)}: begin
+            `ifdef SIM
             $display("Entering READ CALIBRATION");
+            `endif
             // activate bank 0
             {nRAS[0], nCAS[0], nWE[0]} <= CMD_BankActivate;
             BA[0] <= 0; A[0] <= 0;
@@ -529,7 +537,9 @@ always @(posedge pclk) begin
         end
         {READ_CALIB, FIVEB'(RCD/4)}: begin
             // issue read
+            `ifdef SIM
             $display("rclkpos=%d, rclksel=%d", rclkpos, rclksel);
+            `endif
             {nRAS[2], nCAS[2], nWE[2]} <= CMD_Read;
             A[2][12] <= 1'b1;                   // BL8 burst length
             A[2][10] <= 1'b0;                   // NO auto precharge
@@ -556,7 +566,9 @@ always @(posedge pclk) begin
         end
         {READ_CALIB, FIVEB'(RCD/4+10+RP/4)}: begin
             // Precharge is finished. Exit read calibration. Initialization is all done.
+            `ifdef SIM
             $display("All initialization DONE...");
+            `endif
             busy <= 1'b0;
             state <= IDLE;
         end

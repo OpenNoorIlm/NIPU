@@ -13,17 +13,18 @@ module dma (
     input  logic [511:0] net_c_mem, output logic        net_start, input  logic        net_done
 );
     typedef enum logic [3:0] {
-        IDLE, READ_REQ, READ_WAIT, LOAD_NET, MAC_START, MAC_WAIT, WRITE_REQ, DONE
+        IDLE, READ_REQ, READ_WAIT, READ_CAPTURE, LOAD_NET, MAC_START, MAC_WAIT, WRITE_REQ, DONE
     } state_t;
     state_t state;
     
     logic [5:0] idx;
+    logic [5:0] cap_cnt;
     logic [15:0] read_buffer [0:31];
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             state <= IDLE; ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_sel <= 0; net_start <= 0; idx <= 0; done <= 0;
-            ddr3_addr <= 0; ddr3_din <= 0;
+            ddr3_addr <= 0; ddr3_din <= 0; cap_cnt <= 0;
         end else begin
             ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_start <= 0;
             ddr3_din <= 16'd0; 
@@ -43,6 +44,16 @@ module dma (
                 
                 READ_WAIT: begin
                     if (ddr3_data_ready) begin
+                        // data_ready marks the command slot, not valid data: the
+                        // DDR3 burst lands ~14 cycles later. Wait it out first.
+                        cap_cnt <= 0;
+                        state <= READ_CAPTURE;
+                    end
+                end
+
+                READ_CAPTURE: begin
+                    cap_cnt <= cap_cnt + 1;
+                    if (cap_cnt == 6'd30) begin
                         read_buffer[idx] <= ddr3_dout;
                         if (idx == 31) state <= LOAD_NET;
                         else begin idx <= idx + 1; state <= READ_REQ; end

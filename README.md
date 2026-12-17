@@ -305,6 +305,18 @@ write-leveling and read-calibration. The `clean_addr` fix in `nipu_top.sv`
 strips the OP bits so reads/writes address the same DDR3 cell. See `docs/DDR3.md`
 and `docs/DDR3_BIG_CORRECTION.md`.
 
+`nipu_top.sv` uses **DDR3 as main memory** (operands, weights, results) while
+**BSRAM** holds the on-chip MAC operand/result storage (`a_mem`/`b_mem`/`c_reg`
+in `sparse/network.sv`, plus the `memory/bram_buffer.sv` scratchpad). The DMA
+engine streams 32-word blocks from DDR3 into the BSRAM operand buffers, runs
+the MAC array, and writes the 32-word result back to DDR3.
+
+Because the GW2A-18C cannot fit both the 16 int and 16 float MACs together with
+the DDR3 controller, there are two test bitstreams:
+`NIPU_FPGA/impl/pnr/NIPU_FPGA_int.fs` (IN1–IN16 sweep) and
+`NIPU_FPGA/impl/pnr/NIPU_FPGA_float.fs` (FP4–BF16 sweep); run
+`scripts/test_formats.py int` / `float` against the matching one.
+
 ---
 
 ## Status
