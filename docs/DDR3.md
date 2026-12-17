@@ -38,7 +38,7 @@ set_clock_groups -asynchronous -group [get_clocks {clk_100m}] -group [get_clocks
 *   **Differential Pins:** Gowin expects you to define **both** the positive and negative pins in a differential pair, but if you use `SSTL15D`, it will throw a multiple-driver error. The correct syntax is to list the positive pin and the negative pin in a single `IO_LOC` for the positive pin:
     `IO_LOC "DDR3_CK" J1,J3;`
 *   **Bank Voltage:** You must explicitly set `BANK_VCCIO=1.5` on every DDR3 pin.
-*   **Data Pins:** Data pins (`DQ`) must have `VREF=INTERNAL` enabled.
+*   **Data Pins:** Data pins (`DQ`) originally carried `VREF=INTERNAL`. The Gowin PnR used here **rejects** that attribute (`CT1108: Illegal port attribute value`), so it was removed; SSTL15 inputs still get an internal reference by default. If a future IDE version accepts it, it can be re-added.
 *   **PLL Placement:** The `nand2mario` README explicitly states that the PLL must be placed on the **left side** of the FPGA for write leveling to pass step 2. This is done via:
     `INST "u_pll/rpll_inst" LOC = PLL_L[0];`
 
@@ -61,3 +61,42 @@ If you are getting `0 words` from the `OP_READ` command:
 1.  **Power Issue:** The ESP32 might be resetting due to a brownout when the DDR3 burst reads begin. Power the FPGA and ESP32 from separate sources if possible.
 2.  **Bus Arbitration:** Check `nipu_top.sv` to ensure the `uart_rd` signal is actually muxing the DDR3 bus correctly when `OP_READ` is received.
 3.  **Python Script:** Ensure the Python script waits at least 4 seconds after opening the port (with DTR/RTS disabled) before sending data, to let the ESP32 boot and relay stabilize.
+
+## 8. Read-Data Capture Alignment (the "random positions" bug)
+
+**Symptom:** writing `i` to address `i` and reading it back returned values at
+seemingly random positions (e.g. `FE7C 2E04 BE20 ...`), and writing the same
+value everywhere never read it back. Address mapping and bit capture looked
+scrambled.
+
+**Root cause:** in `nipu_top.sv`'s read engine, `r_buffer[r_idx] <= ddr3_dout`
+happened on `ddr3_data_ready`. But `data_ready` is only a *command-slot*
+signal - it pulses 8 cycles after the READ command (see the cycle diagram in
+`ddr3_controller.v`), while the DDR3 burst data arrives about 22 cycles later
+(CL6 + SERDES). The FSM therefore sampled `dout` while the IDES8
+deserializers were still shifting bits in - hence partial/scrambled words at
+wrong-looking addresses.
+
+**Fix (`nipu_top.sv`):** a new `R_CAPTURE` state waits 30 cycles after
+`data_ready` (whole burst + margin) and then stores `ddr3_dout`. Each read is
+fully serialized: issue → wait busy → wait data_ready → wait capture → next.
+
+**Verification on hardware** (`scripts/map_probe.py`, which writes `i` to
+address `i` for 0..31 and reports the detected shift):
+```
+Detected shifts (source_addr - read_index): [0]
+```
+and the original `scripts/map_ddr3.py` returns the written markers
+(`AAAA BBBB CCCC DDDD`) exactly.
+
+**Related controller split:** during the nextpnr bring-up, `ddr3_controller.v`
+had its `DQS` primitive replaced with fabric `dqs_leaf` logic and its `DLL`
+with constants. Those hard blocks are essential on real silicon, so:
+*   `NIPU_FPGA/src/ddr3_controller.v` - hardware/Gowin flow, real `DQS` + `DLL`.
+*   `NIPU_FPGA/src/ddr3_controller_nextpnr.v` - nextpnr variant (no `DQS`/`DLL`),
+    used only with the open-source flow.
+
+**Note on stale bitstreams:** if the board streams endless `F` characters,
+it is running the `ddr3_test_top` self-test bitstream (a failed self-test),
+not `nipu_top` - reflash the correct `.fs` before running the packet-based
+mapping tests.
