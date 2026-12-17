@@ -21,7 +21,7 @@ from benchmark_nipu import Nipu
 
 S = 256.0           # fixed-point scale (Q8)
 CFG = 0x0000        # int width 16 (0 encodes 16)
-LR = 0.05
+LR = 0.01
 
 
 def q(x):
@@ -44,8 +44,15 @@ class NipuMatmul:
 
     def __call__(self, A, B):
         t0 = time.perf_counter()
-        a_flat = [q(v) for v in A.flatten()]
-        b_flat = [q(v) for v in B.flatten()]
+        # block floating point: scale each operand so its largest element uses
+        # the full 16-bit range, then undo both scales on the result. Tiny
+        # gradients keep ~15 bits of relative precision instead of 1/S.
+        amax = float(np.max(np.abs(A))) or 1.0
+        bmax = float(np.max(np.abs(B))) or 1.0
+        sa = min(32767.0 / amax, 1e6)
+        sb = min(32767.0 / bmax, 1e6)
+        a_flat = [int(v) & 0xFFFF for v in np.clip(np.round(A.flatten() * sa), -32768, 32767)]
+        b_flat = [int(v) & 0xFFFF for v in np.clip(np.round(B.flatten() * sb), -32768, 32767)]
         c = self.nipu.run(CFG, a_flat, b_flat)
         self.time += time.perf_counter() - t0
         self.calls += 1
@@ -57,7 +64,7 @@ class NipuMatmul:
         for i in range(16):
             v = (c[2 * i + 1] << 16) | c[2 * i]
             raw.append(v - (1 << 32) if v & 0x80000000 else v)
-        C = np.array(raw).reshape(4, 4) / (S * S)
+        C = np.array(raw).reshape(4, 4) / (sa * sb)
         ref = A @ B
         self.max_err = max(self.max_err, float(np.max(np.abs(C - ref))) if ref.size else 0.0)
         return C

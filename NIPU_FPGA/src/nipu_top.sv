@@ -170,12 +170,14 @@ module nipu_top (
                             // Only issue once DDR3 calibration is done; during init the
                             // controller ignores rd/wr and busy stays low, so early
                             // commands would be silently dropped.
-                            if (!ddr3_busy && (read_calib_done || clean_addr[26:15] == 0)) begin uart_addr <= clean_addr; uart_din <= pkt_data; uart_wr <= 1; state <= IDLE; end
+                            if (!ddr3_busy && (read_calib_done || clean_addr[26:15] == 0)) begin uart_addr <= clean_addr; uart_din <= pkt_data; uart_wr <= 1; end
+                            state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
                         OP_START: begin
                             // DMA may start once DDR3 is calibrated, or for a BSRAM-only
                             // source below the reserved top addresses.
-                            if (read_calib_done || (clean_addr[26:15] == 0 && clean_addr[14:0] < 15'd32737)) begin dma_src_addr <= clean_addr; dma_start <= 1; state <= IDLE; end
+                            if (read_calib_done || (clean_addr[26:15] == 0 && clean_addr[14:0] < 15'd32737)) begin dma_src_addr <= clean_addr; dma_start <= 1; end
+                            state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
                         OP_CONFIG: begin cfg_reg <= pkt_data; state <= IDLE; end // update precision config
                         OP_READ: begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end // queue read engine
@@ -207,6 +209,7 @@ module nipu_top (
     logic rd_pulse;                       // DDR3 read strobe
     logic [22:0] st_timer;                 // ~50 ms status timer at 100 MHz
     logic status_en;                      // gates the periodic status letters
+    logic [15:0] r_wdog;                  // stuck-state watchdog counter
 
     wire uart_read_active = (rstate != R_IDLE); // read engine owns the memory port while active
     assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr);          // writes from UART or DMA
@@ -233,7 +236,7 @@ module nipu_top (
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             rstate <= R_IDLE; r_idx <= 0; tx_nibble_idx <= 0; rd_pulse <= 0; uart_tx_start <= 0; // reset FSM + strobes
-            status_en <= 0; st_timer <= 0;
+            status_en <= 0; st_timer <= 0; r_wdog <= 0;
         end else begin            uart_tx_start <= 0; rd_pulse <= 0; // strobes are 1-cycle pulses
             case (rstate)
                 R_IDLE: begin
@@ -246,15 +249,18 @@ module nipu_top (
                         end
                     end
                 end
-                R_WAIT_IDLE: if (!ddr3_busy) begin rd_pulse <= 1; rstate <= R_WAIT_BUSY; end // memory free: issue read
+                R_WAIT_IDLE: if (!ddr3_busy) begin rd_pulse <= 1; r_wdog <= 0; rstate <= R_WAIT_BUSY; end // memory free: issue read
                 R_WAIT_BUSY: if (ddr3_busy) rstate <= R_WAIT_DATA;                        // wait for controller to accept
+                    else if (r_wdog > 16'd200) begin r_wdog <= 0; rstate <= R_IDLE; end     // watchdog: lost request
+                    else r_wdog <= r_wdog + 16'd1;
                 R_WAIT_DATA: if (ddr3_data_ready) begin
                     // data_ready marks the command pipeline slot, not valid read
                     // data: the DDR3 burst (CL + SERDES) lands ~14 cycles later
                     // and the IDES8 deserializers keep shifting during it.
                     // Wait for the burst to finish before capturing dout.
-                    cap_cnt <= 0; rstate <= R_CAPTURE;
-                end
+                    cap_cnt <= 0; r_wdog <= 0; rstate <= R_CAPTURE;
+                end else if (r_wdog > 16'd200) begin r_wdog <= 0; rstate <= R_IDLE; end
+                else r_wdog <= r_wdog + 16'd1;
                 R_CAPTURE: begin
                     cap_cnt <= cap_cnt + 1;
                     if (cap_cnt == 6'd30) begin                // burst latency elapsed: dout valid
@@ -274,10 +280,13 @@ module nipu_top (
                 end
                 R_TX_WAIT: begin
                     uart_tx_start <= 0;
-                    if (uart_tx_busy) rstate <= R_TX_NEXT;      // wait until TX accepts the byte
+                    if (uart_tx_busy) begin r_wdog <= 0; rstate <= R_TX_NEXT; end // wait until TX accepts the byte
+                    else if (r_wdog > 16'd2000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
+                    else r_wdog <= r_wdog + 16'd1;
                 end
                 R_TX_NEXT: begin
                     if (!uart_tx_busy) begin
+                        r_wdog <= 0;
                         if (tx_nibble_idx == 5) begin           // CR/LF sent: word finished
                             tx_nibble_idx <= 0;
                             if (r_idx == 31) rstate <= R_IDLE;  // block finished
@@ -286,7 +295,8 @@ module nipu_top (
                             tx_nibble_idx <= tx_nibble_idx + 1; // next nibble / CR / LF
                             rstate <= R_TX_SETUP;
                         end
-                    end
+                    end else if (r_wdog > 16'd2000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
+                    else r_wdog <= r_wdog + 16'd1;
                 end
             endcase
         end
