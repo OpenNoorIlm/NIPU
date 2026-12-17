@@ -94,9 +94,10 @@ module nipu_top (
     end
 
     // Read Engine
-    typedef enum logic [2:0] {R_IDLE, R_WAIT_IDLE, R_WAIT_BUSY, R_WAIT_DATA, R_TX_SETUP, R_TX_WAIT, R_TX_NEXT} rstate_t;
+    typedef enum logic [2:0] {R_IDLE, R_WAIT_IDLE, R_WAIT_BUSY, R_WAIT_DATA, R_CAPTURE, R_TX_SETUP, R_TX_WAIT, R_TX_NEXT} rstate_t;
     rstate_t rstate;
     logic [5:0] r_idx;
+    logic [5:0] cap_cnt;
     logic [15:0] r_buffer [0:31];
     logic [3:0] tx_nibble_idx;
     logic uart_tx_start; logic [7:0] uart_tx_data; logic uart_tx_busy;
@@ -118,9 +119,19 @@ module nipu_top (
                 R_WAIT_IDLE: if (!ddr3_busy) begin rd_pulse <= 1; rstate <= R_WAIT_BUSY; end
                 R_WAIT_BUSY: if (ddr3_busy) rstate <= R_WAIT_DATA;
                 R_WAIT_DATA: if (ddr3_data_ready) begin
-                    r_buffer[r_idx] <= ddr3_dout;
-                    if (r_idx == 31) begin r_idx <= 0; tx_nibble_idx <= 0; rstate <= R_TX_SETUP; end
-                    else begin r_idx <= r_idx + 1; rstate <= R_WAIT_IDLE; end
+                    // data_ready marks the command pipeline slot, not valid read
+                    // data: the DDR3 burst (CL + SERDES) lands ~14 cycles later
+                    // and the IDES8 deserializers keep shifting during it.
+                    // Wait for the burst to finish before capturing dout.
+                    cap_cnt <= 0; rstate <= R_CAPTURE;
+                end
+                R_CAPTURE: begin
+                    cap_cnt <= cap_cnt + 1;
+                    if (cap_cnt == 6'd30) begin
+                        r_buffer[r_idx] <= ddr3_dout;
+                        if (r_idx == 31) begin r_idx <= 0; tx_nibble_idx <= 0; rstate <= R_TX_SETUP; end
+                        else begin r_idx <= r_idx + 1; rstate <= R_WAIT_IDLE; end
+                    end
                 end
                 R_TX_SETUP: begin
                     uart_tx_start <= 1;
