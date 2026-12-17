@@ -71,13 +71,16 @@ module nipu_top (
     logic dma_start, dma_done, net_we, net_sel, net_start, net_done;
     logic [3:0] net_addr; logic [15:0] net_wdata; logic [511:0] net_c_mem;
     logic [26:0] dma_src_addr, dma_addr; logic dma_wr, dma_rd; logic [15:0] dma_din;
+    // Debug observability: reading address 0x3FFE returns internal probe words
+    logic [15:0] dbg_a0, dbg_b0, dbg_rb0; logic [31:0] dbg_c0;
 
     dma u_dma (
         .clk_100m(clk_100m), .sys_rst_n(sys_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
         .ddr3_wr(dma_wr), .ddr3_rd(dma_rd), .ddr3_addr(dma_addr), .ddr3_din(dma_din),
         .ddr3_dout(ddr3_dout), .ddr3_data_ready(ddr3_data_ready), .ddr3_busy(ddr3_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata),
-        .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done)
+        .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done),
+        .dbg_rb0(dbg_rb0)
     );
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
@@ -88,7 +91,8 @@ module nipu_top (
     network #(.USE_FLOAT(1'b0), .INT_EN(1'b1)) u_network (
         .clk(clk_100m), .rst_n(sys_rst_n), .cfg(cfg_reg),
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata),
-        .start(net_start), .c_mem(net_c_mem), .done(net_done)
+        .start(net_start), .c_mem(net_c_mem), .done(net_done),
+        .dbg_a0(dbg_a0), .dbg_b0(dbg_b0), .dbg_c0(dbg_c0)
     );
 
     // UART Packet Parser
@@ -161,12 +165,27 @@ module nipu_top (
     assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr);
     assign ddr3_din = uart_wr ? uart_din : dma_din;
 
+    // Debug probe: reading address 0x3FFE streams internal signals instead of memory
+    wire dbg_read = (read_addr == 27'h0003FFE);
+    logic [15:0] dbg_word;
+    always_comb begin
+        case (r_idx)
+            6'd0:    dbg_word = dbg_a0;
+            6'd1:    dbg_word = dbg_b0;
+            6'd2:    dbg_word = dbg_c0[15:0];
+            6'd3:    dbg_word = dbg_c0[31:16];
+            6'd4:    dbg_word = dbg_rb0;
+            6'd5:    dbg_word = cfg_reg;
+            default: dbg_word = 16'hDEAD;
+        endcase
+    end
+    wire [15:0] tx_word = dbg_read ? dbg_word : r_buffer[r_idx];
+
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             rstate <= R_IDLE; r_idx <= 0; tx_nibble_idx <= 0; rd_pulse <= 0; uart_tx_start <= 0;
             status_en <= 1; st_timer <= 0;
-        end else begin
-            uart_tx_start <= 0; rd_pulse <= 0;
+        end else begin            uart_tx_start <= 0; rd_pulse <= 0;
             case (rstate)
                 R_IDLE: begin
                     if (read_req_flag && (read_calib_done || (read_addr[26:15] == 0 && read_addr[14:0] < 15'd32737))) begin r_idx <= 0; status_en <= 0; rstate <= R_WAIT_IDLE; end
@@ -198,7 +217,7 @@ module nipu_top (
                 R_TX_SETUP: begin
                     if (!uart_tx_busy) begin
                         uart_tx_start <= 1;
-                        if (tx_nibble_idx < 4) uart_tx_data <= hex2ascii(r_buffer[r_idx][(3-tx_nibble_idx)*4 +: 4]);
+                        if (tx_nibble_idx < 4) uart_tx_data <= hex2ascii(tx_word[(3-tx_nibble_idx)*4 +: 4]);
                         else if (tx_nibble_idx == 4) uart_tx_data <= 8'h0D;
                         else uart_tx_data <= 8'h0A;
                         rstate <= R_TX_WAIT;

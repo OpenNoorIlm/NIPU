@@ -10,7 +10,8 @@ module dma (
     // Network Interface
     output logic        net_we, output logic        net_sel,
     output logic [3:0]  net_addr, output logic [15:0] net_wdata,
-    input  logic [511:0] net_c_mem, output logic        net_start, input  logic        net_done
+    input  logic [511:0] net_c_mem, output logic        net_start, input  logic        net_done,
+    output logic [15:0] dbg_rb0
 );
     typedef enum logic [3:0] {
         IDLE, READ_REQ, READ_WAIT, READ_CAPTURE, LOAD_NET, MAC_START, MAC_WAIT, WRITE_REQ, DONE
@@ -100,4 +101,6 @@ module dma (
             endcase
         end
     end
+
+    assign dbg_rb0 = read_buffer[0];
 endmodule

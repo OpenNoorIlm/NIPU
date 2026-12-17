@@ -10,7 +10,11 @@ module network #(
     input  logic [15:0] host_wdata,
     input  logic        start,
     output logic [511:0] c_mem,
-    output logic        done
+    output logic        done,
+    // debug observability (on-chip probing via the UART read path)
+    output logic [15:0] dbg_a0,
+    output logic [15:0] dbg_b0,
+    output logic [31:0] dbg_c0
 );
     logic [15:0] a_mem [0:15];
     logic [15:0] b_mem [0:15];
@@ -96,4 +100,8 @@ module network #(
     end
 
     assign done = (state == DONE);
+
+    assign dbg_a0 = a_mem[0];
+    assign dbg_b0 = b_mem[0];
+    assign dbg_c0 = c_reg[0];
 endmodule

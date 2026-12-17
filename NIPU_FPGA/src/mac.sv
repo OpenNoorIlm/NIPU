@@ -20,7 +20,7 @@ module mac #(
         endcase
     end
 
-    logic [4:0] int_width = {1'b0, cfg[4:1]};
+    wire [4:0] int_width = {1'b0, cfg[4:1]};
     wire [3:0] exp_w  = cfg[8:5];
     wire [3:0] mant_w = cfg[12:9];
     wire has_inf      = cfg[13];
