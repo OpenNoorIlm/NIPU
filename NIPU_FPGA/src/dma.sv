@@ -55,7 +55,7 @@ module dma (
                     cap_cnt <= cap_cnt + 1;
                     if (cap_cnt == 6'd30) begin
                         read_buffer[idx] <= ddr3_dout;
-                        if (idx == 31) state <= LOAD_NET;
+                        if (idx == 31) begin idx <= 0; state <= LOAD_NET; end
                         else begin idx <= idx + 1; state <= READ_REQ; end
                     end
                 end

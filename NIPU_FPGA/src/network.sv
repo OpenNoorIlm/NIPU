@@ -16,8 +16,13 @@ module network #(
     logic [15:0] b_mem [0:15];
     logic [31:0] c_reg [0:15];
 
-    always_ff @(posedge clk) begin
-        if (host_we) begin
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            for (int i = 0; i < 16; i++) begin
+                a_mem[i] <= '0;
+                b_mem[i] <= '0;
+            end
+        end else if (host_we) begin
             if (!host_sel) a_mem[host_addr] <= host_wdata;
             else           b_mem[host_addr] <= host_wdata;
         end
