@@ -34,6 +34,10 @@ def read_words(ser, addr, count=32, timeout=3.0):
     t0 = time.time()
     while len(words) < count and (time.time() - t0) < timeout:
         line = ser.readline().decode('ascii', errors='ignore').strip()
+        # A status letter may still be in flight after boot and can be glued to
+        # the first data word (e.g. "C0000"): keep the last 4 hex chars.
+        if len(line) > 4 and all(c in '0123456789ABCDEFabcdef' for c in line):
+            line = line[-4:]
         if len(line) == 4 and all(c in '0123456789ABCDEFabcdef' for c in line):
             words.append(int(line, 16))
     return words
@@ -61,6 +65,11 @@ def main():
     ser.dtr = False; ser.rts = False
     time.sleep(4); ser.reset_input_buffer()
 
+    # Warm-up read: the status-letter sender is only active until the first
+    # read request, and a letter in flight can corrupt that first response.
+    read_words(ser, 32)
+    ser.reset_input_buffer()
+
     results = []
 
     if MODE in ('int', 'all'):
@@ -71,17 +80,17 @@ def main():
 
     if MODE in ('float', 'all'):
         print("\n=== Float formats (A=B=1.0, expect C[0]=1.0) ===")
-    # (label, exp_w, mant_w, has_inf, encoding of 1.0)
-    formats = [
-        ("FP4 e2m1", 2, 1, 0, 0x2),
-        ("FP6 e3m2", 3, 2, 0, 0x0C),
-        ("FP8 e4m3", 4, 3, 0, 0x38),
-        ("FP8 e5m2", 5, 2, 1, 0x3C),
-        ("BF16",     8, 7, 1, 0x3F80),
-    ]
-    for label, e, m, inf, one in formats:
-        cfg = 1 | (e << 5) | (m << 9) | (inf << 13)   # cfg[0]=1 float
-        results.append(run_case(ser, label, cfg, one, one, one))
+        # (label, exp_w, mant_w, has_inf, encoding of 1.0)
+        formats = [
+            ("FP4 e2m1", 2, 1, 0, 0x2),
+            ("FP6 e3m2", 3, 2, 0, 0x0C),
+            ("FP8 e4m3", 4, 3, 0, 0x38),
+            ("FP8 e5m2", 5, 2, 1, 0x3C),
+            ("BF16",     8, 7, 1, 0x3F80),
+        ]
+        for label, e, m, inf, one in formats:
+            cfg = 1 | (e << 5) | (m << 9) | (inf << 13)   # cfg[0]=1 float
+            results.append(run_case(ser, label, cfg, one, one, one))
 
     ser.close()
     n_ok = sum(results)
