@@ -184,7 +184,7 @@ module nipu_top (
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             rstate <= R_IDLE; r_idx <= 0; tx_nibble_idx <= 0; rd_pulse <= 0; uart_tx_start <= 0;
-            status_en <= 1; st_timer <= 0;
+            status_en <= 0; st_timer <= 0;
         end else begin            uart_tx_start <= 0; rd_pulse <= 0;
             case (rstate)
                 R_IDLE: begin

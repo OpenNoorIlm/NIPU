@@ -37,11 +37,29 @@ module network #(
     logic signed [15:0] comp_val [0:3];
     logic [1:0]  comp_idx [0:3];
 
+    // MAC datapath clock enable: advances once every 16 cycles (6.25 MHz
+    // effective). The float MAC's combinational path (~72 ns, 64 levels) is
+    // far too deep for 100 MHz, while all interfaces stay at 100 MHz.
+    // Declared before the instances that consume it.
+    logic [3:0] div_cnt;
+    logic       ce;
+    logic       start_seen;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            div_cnt <= 4'd0;
+            ce      <= 1'b0;
+        end else begin
+            div_cnt <= div_cnt + 4'd1;
+            ce      <= (div_cnt == 4'd15);
+        end
+    end
+
     genvar gi;
     generate
         for (gi = 0; gi < 4; gi++) begin : COMP
             compressor4 comp (
-                .clk(clk), .rst_n(rst_n), .load(load),
+                .clk(clk), .rst_n(rst_n), .ce(ce), .load(load),
                 .v0(a_mem[gi*4 + 0]), .v1(a_mem[gi*4 + 1]),
                 .v2(a_mem[gi*4 + 2]), .v3(a_mem[gi*4 + 3]),
                 .out_val(comp_val[gi]),
@@ -58,7 +76,7 @@ module network #(
             for (pj = 0; pj < 4; pj++) begin : MAC_COL
                 mac #(.USE_FLOAT(USE_FLOAT && (pi < FLOAT_ROWS)),
                       .USE_INT(INT_EN || (USE_FLOAT && (pi >= FLOAT_ROWS)))) m (
-                    .clk(clk), .rst_n(rst_n), .clear(start),
+                    .clk(clk), .rst_n(rst_n), .clear(start), .ce(ce),
                     .cfg(cfg),
                     .a_val(comp_val[pi]),
                     .a_idx(comp_idx[pi]),
@@ -87,15 +105,20 @@ module network #(
         if (!rst_n) begin
             state <= IDLE;
             load  <= 0;
+            start_seen <= 0;
         end else begin
-            case (state)
-                IDLE:      if (start) begin state <= LOAD_C; load <= 1; end
-                LOAD_C:    begin load <= 0; state <= RUN; end
-                RUN:       if (&comp_done) state <= LATCH_OUT;
-                LATCH_OUT: state <= DONE;
-                DONE:      state <= IDLE;
-                default:   state <= IDLE;
-            endcase
+            // start is a 1-cycle pulse at 100 MHz: latch it until a ce edge
+            if (start) start_seen <= 1'b1;
+            if (ce) begin
+                case (state)
+                    IDLE:      if (start_seen || start) begin start_seen <= 1'b0; state <= LOAD_C; load <= 1; end
+                    LOAD_C:    begin load <= 0; state <= RUN; end
+                    RUN:       if (&comp_done) state <= LATCH_OUT;
+                    LATCH_OUT: state <= DONE;
+                    DONE:      state <= IDLE;
+                    default:   state <= IDLE;
+                endcase
+            end
         end
     end
 

@@ -1,5 +1,5 @@
 module compressor4 (
-    input  logic               clk, rst_n,
+    input  logic               clk, rst_n, ce,
     input  logic               load,
     input  logic signed [15:0] v0, v1, v2, v3,
     output logic signed [15:0] out_val,
@@ -12,7 +12,7 @@ module compressor4 (
     logic               active;
 
     always_ff @(posedge clk) begin
-        if (load) begin
+        if (ce && load) begin
             val_held[0] <= v0; val_held[1] <= v1;
             val_held[2] <= v2; val_held[3] <= v3;
         end
@@ -22,13 +22,15 @@ module compressor4 (
         if (!rst_n) begin
             pending <= 4'd0;
             active  <= 1'b0;
-        end else if (load) begin
-            pending <= {(v3 != 0), (v2 != 0), (v1 != 0), (v0 != 0)};
-            active  <= 1'b1;
-        end else if (active && (pending == 4'd0)) begin
-            active <= 1'b0;
-        end else if (active && out_valid) begin
-            pending[out_idx] <= 1'b0;
+        end else if (ce) begin
+            if (load) begin
+                pending <= {(v3 != 0), (v2 != 0), (v1 != 0), (v0 != 0)};
+                active  <= 1'b1;
+            end else if (active && (pending == 4'd0)) begin
+                active <= 1'b0;
+            end else if (active && out_valid) begin
+                pending[out_idx] <= 1'b0;
+            end
         end
     end
 

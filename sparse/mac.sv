@@ -2,7 +2,7 @@ module mac #(
     parameter bit USE_FLOAT = 1'b0,
     parameter bit USE_INT   = 1'b1
 )(
-    input  logic        clk, rst_n, clear,
+    input  logic        clk, rst_n, clear, ce,
     input  logic [15:0] cfg,
     input  logic signed [15:0] a_val,
     input  logic [1:0]  a_idx,
@@ -20,7 +20,9 @@ module mac #(
         endcase
     end
 
-    wire [4:0] int_width = {1'b0, cfg[4:1]};
+    // cfg[4:1] is 4 bits, so width 16 is encoded as 0
+    wire [4:0] iw_field  = {1'b0, cfg[4:1]};
+    wire [4:0] int_width = (iw_field == 5'd0) ? 5'd16 : iw_field;
     wire [3:0] exp_w  = cfg[8:5];
     wire [3:0] mant_w = cfg[12:9];
     wire has_inf      = cfg[13];
@@ -60,6 +62,6 @@ module mac #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) acc <= 0;
         else if (clear) acc <= 0;
-        else if (a_valid) acc <= mac_res_muxed;
+        else if (ce && a_valid) acc <= mac_res_muxed;
     end
 endmodule

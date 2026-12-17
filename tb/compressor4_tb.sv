@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 module compressor4_tb;
-    logic clk = 0, rst_n = 0, load = 0;
+    logic clk = 0, rst_n = 0, load = 0, ce = 1;
     logic signed [15:0] v0,v1,v2,v3;
     logic signed [15:0] out_val;
     logic [1:0] out_idx;
