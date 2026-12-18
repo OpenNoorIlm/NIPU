@@ -102,6 +102,23 @@ class Nipu:
         self.pkt(OP_CONFIG, 0xC1EA)
         time.sleep(0.01)
 
+    def read_block_bin(self, addr, count=32, timeout=0.5):
+        """Read a block in binary mode: 2 raw bytes per word, no framing."""
+        self.ser.timeout = 0.005
+        t_drain = time.time()
+        while time.time() - t_drain < 0.5 and self.ser.readline():
+            pass
+        self.ser.timeout = timeout
+        self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
+        data, t0 = b'', time.time()
+        while len(data) < count * 2 and time.time() - t0 < timeout:
+            chunk = self.ser.read(count * 2 - len(data))
+            if chunk:
+                data += chunk
+        if len(data) < count * 2:
+            return []
+        return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
+
     def run(self, cfg, a_vec, b_vec):
         """Write cfg + 16 A + 16 B words, start, return the 32-word C block.
 
@@ -109,7 +126,7 @@ class Nipu:
         wants. It is the host's job to clear state and to send operands only
         while the memory port is free; the hardware does what it is told.
         """
-        self.config(cfg)
+        self.config(cfg | 0x4000)          # bit 14: read results as raw binary
         for i in range(16):
             self.write_word(i, int(a_vec[i]) & 0xFFFF)
         for i in range(16):
@@ -117,7 +134,7 @@ class Nipu:
         self.start()
         time.sleep(0.01)
         # the DMA reads A/B from words 0..31 and writes C at 32..63
-        return self.read_block(32)
+        return self.read_block_bin(32)
 
 
 # ---------------------------------------------------------------- models

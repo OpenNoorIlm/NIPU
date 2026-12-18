@@ -342,7 +342,8 @@ module nipu_top (
                 R_TX_SETUP: begin
                     if (!uart_tx_busy) begin
                         uart_tx_start <= 1;
-                        if (tx_nibble_idx < 4) uart_tx_data <= hex2ascii(tx_word[(3-tx_nibble_idx)*4 +: 4]); // hex digits, MSB first
+                        if (cfg_reg[14]) uart_tx_data <= (tx_nibble_idx == 0) ? tx_word[15:8] : tx_word[7:0]; // binary mode: 2 raw bytes
+                        else if (tx_nibble_idx < 4) uart_tx_data <= hex2ascii(tx_word[(3-tx_nibble_idx)*4 +: 4]); // hex digits, MSB first
                         else if (tx_nibble_idx == 4) uart_tx_data <= 8'h0D; // CR
                         else uart_tx_data <= 8'h0A;                         // LF
                         rstate <= R_TX_WAIT;
@@ -357,7 +358,7 @@ module nipu_top (
                 R_TX_NEXT: begin
                     if (!uart_tx_busy) begin
                         r_wdog <= 0;
-                        if (tx_nibble_idx == 5) begin           // CR/LF sent: word finished
+                        if (tx_nibble_idx == (cfg_reg[14] ? 4'd1 : 4'd5)) begin // last char of the word sent
                             tx_nibble_idx <= 0;
                             if (r_idx == 31) rstate <= R_IDLE;  // block finished
                             else begin r_idx <= r_idx + 1; rstate <= R_TX_SETUP; end // next word

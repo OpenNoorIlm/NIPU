@@ -3,8 +3,8 @@
 // as the ESP32 bridge sends them) and check every received byte.
 module uart_stream_tb;
     localparam CLK_FREQ  = 6_250_000;
-    localparam BAUD      = 115_200;
-    localparam BIT_NS    = 8681;          // true bit period (1/115200), receiver is 0.47% fast
+    localparam BAUD      = 230_400;
+    localparam BIT_NS    = 4340;          // true bit period (1/230400)
 
     logic clk = 0, rst_n = 0, rx_pin = 1;
     logic [7:0] rx_data;
