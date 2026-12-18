@@ -114,6 +114,7 @@ module nipu_top (
     // Debug observability: reading address 0x3FFE returns internal probe words
     logic [15:0] dbg_a0, dbg_b0, dbg_rb0; logic [31:0] dbg_c0; // probes: A, B, DMA buffer word, C
     logic [3:0] dma_state; logic [2:0] net_state;             // probes: DMA / network FSM states
+    logic [5:0] dma_idx; logic dma_cap;                       // probes: DMA word index / capture strobe
     logic dma_abort;                                          // DMA abandoned a stuck job
     wire  net_rst_n = sys_rst_n && !dma_abort;                 // reset the network with the DMA
 
@@ -123,7 +124,7 @@ module nipu_top (
         .ddr3_dout(ddr3_dout), .ddr3_data_ready(ddr3_data_ready), .ddr3_busy(mem_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata), // MAC side
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done),
-        .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .job_abort(dma_abort)
+        .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .dbg_idx(dma_idx), .dbg_cap(dma_cap), .job_abort(dma_abort)
     );
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
@@ -242,6 +243,19 @@ module nipu_top (
     end
     wire cap_read = (read_addr >= 27'h3C00) && (read_addr < 27'h3E00);
     wire [8:0] cap_idx = read_addr[8:0] + {4'b0, r_idx[4:0]};
+    // Data capture: the word index and the data the DMA captured for every
+    // operand read. Read the data at 0x3A00..0x3BFF and the index at
+    // 0x3800..0x39FF (write pointer in probe word 10).
+    logic [21:0] capd_mem [0:511];
+    logic [8:0] capd_wr;
+    always_ff @(posedge clk_100m) begin
+        if (dma_cap) begin
+            capd_mem[capd_wr] <= {dma_idx, ddr3_dout};
+            capd_wr <= capd_wr + 9'd1;
+        end
+    end
+    wire capd_lo = (read_addr >= 27'h3A00) && (read_addr < 27'h3C00);
+    wire capd_hi = (read_addr >= 27'h3800) && (read_addr < 27'h3A00);
 
     // Debug probe: reading address 0x3FFE streams internal signals instead of memory
     wire dbg_read = (read_addr == 27'h0003FFE);
@@ -258,11 +272,15 @@ module nipu_top (
             6'd7:    dbg_word = {13'b0, net_state};
             6'd8:    dbg_word = {10'b0, rstate};
             6'd9:    dbg_word = {7'b0, cap_wr};
+            6'd10:   dbg_word = {7'b0, capd_wr};
             default: dbg_word = 16'hDEAD;   // marker for out-of-range probe
         endcase
     end
     wire [15:0] tx_word = dbg_read ? dbg_word
-                       : cap_read ? {6'b0, cap_mem[cap_idx]} : r_buffer[r_idx];
+                       : cap_read ? {6'b0, cap_mem[cap_idx]}
+                       : capd_lo  ? capd_mem[cap_idx][15:0]
+                       : capd_hi  ? {10'b0, capd_mem[cap_idx][21:16]}
+                       : r_buffer[r_idx];
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin

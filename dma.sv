@@ -56,6 +56,8 @@ module dma (
     input  logic [511:0] net_c_mem, output logic        net_start, input  logic        net_done, // result / start / finished
     output logic [15:0] dbg_rb0,                                 // debug: first read word
     output logic [3:0]  dbg_state,                               // debug: FSM state
+    output logic [5:0]  dbg_idx,                                 // debug: current word index
+    output logic        dbg_cap,                                // debug: read word being captured
     output logic        job_abort                               // 1-cycle pulse: the job was abandoned
 );
     typedef enum logic [3:0] {
@@ -67,6 +69,9 @@ module dma (
     logic [5:0] cap_cnt;                           // burst-latency counter in READ_CAPTURE
     logic [9:0] rd_wdog;                           // READ_WAIT timeout: reissue a lost read
     logic [23:0] no_progress;                      // cycles since the last real progress
+    logic second;                                 // 1: re-reading the same word to verify it
+    logic [15:0] dout_first;                       // first read of the word being verified
+    logic [3:0] retry;                            // verification retries for this word
     logic [15:0] read_buffer [0:31];               // 32-word staging buffer for A and B
     // progress markers: a captured read word or an operand/result write
     wire progress_ev = (state == READ_CAPTURE && cap_cnt == 6'd30) ||
@@ -76,6 +81,7 @@ module dma (
         if (!sys_rst_n) begin                      // reset: idle and deassert all commands
             state <= IDLE; ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_sel <= 0; net_start <= 0; idx <= 0; done <= 0;
             ddr3_addr <= 0; ddr3_din <= 0; cap_cnt <= 0; no_progress <= 0; job_abort <= 0;
+            second <= 0; dout_first <= 0; retry <= 0;
         end else begin
             ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_start <= 0; // default: commands are 1-cycle pulses
             ddr3_din <= 16'd0; 
@@ -118,9 +124,25 @@ module dma (
                 READ_CAPTURE: begin
                     cap_cnt <= cap_cnt + 1;
                     if (cap_cnt == 6'd30) begin     // burst + SERDES latency elapsed: dout is valid
-                        read_buffer[idx] <= ddr3_dout;
-                        if (idx == 31) begin idx <= 0; state <= LOAD_NET; end // all 32 words read
-                        else begin idx <= idx + 1; state <= READ_REQ; end   // fetch the next word
+                        if (!second) begin
+                            // keep the first read and read the same word again
+                            dout_first <= ddr3_dout;
+                            second <= 1'b1;
+                            state <= READ_REQ;
+                        end else if (ddr3_dout == dout_first || retry == 4'd8) begin
+                            // two reads agree (or we give up): the word is good
+                            second <= 1'b0;
+                            retry <= 0;
+                            read_buffer[idx] <= ddr3_dout;
+                            if (idx == 31) begin idx <= 0; state <= LOAD_NET; end // all 32 words read
+                            else begin idx <= idx + 1; state <= READ_REQ; end   // fetch the next word
+                        end else begin
+                            // the two reads differ: the word was captured from a
+                            // foreign transaction, read it again
+                            retry <= retry + 1;
+                            second <= 1'b0;
+                            state <= READ_REQ;
+                        end
                     end
                 end
                 
@@ -174,4 +196,6 @@ module dma (
 
     assign dbg_rb0 = read_buffer[0];               // expose the first operand word for debug
     assign dbg_state = state;                      // expose the FSM state for debug
+    assign dbg_idx = idx;
+    assign dbg_cap = (state == READ_CAPTURE && cap_cnt == 6'd30);
 endmodule

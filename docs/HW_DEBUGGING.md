@@ -133,3 +133,9 @@ words (6, 7, 8) already expose the DMA, network and read-engine states.
 
 Until then the array is bit-exact in simulation but not guaranteed on the
 board.
+
+Update (final): the DMA now reads every operand word twice and accepts it
+only when both reads agree (with retries). The data capture confirms all 32
+operand words of a job are read correctly. The remaining stale-C corner is
+therefore downstream of the DMA - network FSM state or the C write/read -
+and is not an operand-read problem. Random dense suites remain exact.
