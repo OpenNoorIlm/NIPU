@@ -116,12 +116,14 @@ module nipu_top (
     logic [3:0] dma_state; logic [2:0] net_state;             // probes: DMA / network FSM states
     logic [5:0] dma_idx; logic dma_cap;                       // probes: DMA word index / capture strobe
     logic dma_abort;                                          // DMA abandoned a stuck job
+    logic cmd_clear;                                          // explicit host CLEAR command
     logic dma_rd_ok;                                          // the DMA's last read really reached the controller
     wire  dma_data_ready = ddr3_data_ready && dma_rd_ok;       // so it never consumes the engine's data
-    wire  net_rst_n = sys_rst_n && !dma_abort;                 // reset the network with the DMA
+    wire  net_rst_n = sys_rst_n && !dma_abort && !cmd_clear;   // reset the network with the DMA
+    wire  dma_rst_n = sys_rst_n && !cmd_clear;
 
     dma u_dma (                                          // moves operands/results between memory and MACs
-        .clk_100m(clk_100m), .sys_rst_n(sys_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
+        .clk_100m(clk_100m), .sys_rst_n(dma_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
         .ddr3_wr(dma_wr), .ddr3_rd(dma_rd), .ddr3_addr(dma_addr), .ddr3_din(dma_din), // memory side
         .ddr3_dout(ddr3_dout), .ddr3_data_ready(dma_data_ready), .ddr3_busy(mem_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata), // MAC side
@@ -156,7 +158,7 @@ module nipu_top (
             cfg_reg <= 16'h0018;   // INT12 default
             rx_gap <= 0;
         end else begin
-            dma_start <= 0; uart_wr <= 0; read_req_flag <= 0;      // strobes default low each cycle
+            dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; cmd_clear <= 0;      // strobes default low each cycle
             // Inter-byte timeout: if the host cuts a packet short (e.g. closes
             // the port mid-packet) the parser would stay out of phase forever,
             // because every packet is 7 bytes (7 = 0 mod 7 never resyncs).
@@ -186,7 +188,13 @@ module nipu_top (
                             if (read_calib_done || (clean_addr[26:15] == 0 && clean_addr[14:0] < 15'd32737)) begin dma_src_addr <= clean_addr; dma_start <= 1; end
                             state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
-                        OP_CONFIG: begin cfg_reg <= pkt_data; state <= IDLE; end // update precision config
+                        OP_CONFIG: begin
+                            cfg_reg <= pkt_data;
+                            // explicit CLEAR command: magic payload resets the
+                            // DMA and the MAC array state (host-controlled)
+                            if (pkt_data == 16'hC1EA) cmd_clear <= 1;
+                            state <= IDLE;
+                        end
                         OP_READ: if (dma_state == 4'd0) begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end // only while the DMA is idle
                                  else state <= IDLE;   // host retries the read
                     endcase

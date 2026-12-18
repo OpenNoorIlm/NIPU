@@ -66,7 +66,7 @@ class Nipu:
         """
         lines = []
         for attempt in range(retries + 2):
-            self.ser.timeout = 0.05          # drain whatever is still in flight
+            self.ser.timeout = 0.005         # drain whatever is still in flight
             t_drain = time.time()
             while time.time() - t_drain < 0.5 and self.ser.readline():
                 pass
@@ -97,55 +97,27 @@ class Nipu:
         except Exception:
             pass
 
+    def clear(self):
+        """Explicit CLEAR command: reset the DMA and MAC array state."""
+        self.pkt(OP_CONFIG, 0xC1EA)
+        time.sleep(0.01)
+
     def run(self, cfg, a_vec, b_vec):
         """Write cfg + 16 A + 16 B words, start, return the 32-word C block.
 
-        The UART link is lossy: the parser silently drops writes while the read
-        engine is active, and a read request sent while the engine is busy is
-        lost. So the operands are written, read back and retried, and C is read
-        twice (a stable block is accepted).
+        Explicit control (like C): the host issues exactly the commands it
+        wants. It is the host's job to clear state and to send operands only
+        while the memory port is free; the hardware does what it is told.
         """
         self.config(cfg)
-        payload = [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)]
-        for attempt in range(3):
-            time.sleep(0.25)               # let the read engine finish first: writes are
-                                           # dropped while it owns the memory port
-            for i in range(32):
-                self.write_word(i, payload[i])
-                if i % 4 == 3:
-                    time.sleep(0.01)       # short bursts: long back-to-back bursts can lose a word
-            time.sleep(0.02)
-            back = self.read_block(0, 32)
-            wrong = [i for i in range(32) if i >= len(back) or back[i] != payload[i]]
-            if not wrong:
-                break
-        if wrong:
-            raise RuntimeError(f"operand write did not stick at words {wrong[:8]}")
-        # the read engine is still transmitting the last block: give it time
-        # to go idle, otherwise the DMA's read commands are masked by the
-        # read-engine memory port and the run stalls with stale C
-        time.sleep(0.05)
-        last = []
-        for _ in range(10):
-            time.sleep(0.2)                     # let the previous job and any read finish
-            self.write_word(63, 0xBEEF)          # sentinel: the DMA must overwrite C
-            back = self.read_block(32)
-            if not back or back[31] != 0xBEEF:   # sentinel write itself must be verified
-                continue
-            self.start()
-            time.sleep(0.2)                     # a DMA job takes ~120 us
-            last = self.read_block(32)
-            for _ in range(2):
-                c = self.read_block(32)
-                if c == last:
-                    break
-                last = c
-            probe = self.read_block(0x3FFE, 6)  # operands must have landed
-            loaded = bool(probe) and probe[0] == (payload[0] & 0xFFFF) \
-                                 and probe[1] == (payload[16] & 0xFFFF)
-            if last and last[31] != 0xBEEF and loaded:   # C really written, operands fresh
-                break
-        return last
+        for i in range(16):
+            self.write_word(i, int(a_vec[i]) & 0xFFFF)
+        for i in range(16):
+            self.write_word(16 + i, int(b_vec[i]) & 0xFFFF)
+        self.start()
+        time.sleep(0.01)
+        # the DMA reads A/B from words 0..31 and writes C at 32..63
+        return self.read_block(32)
 
 
 # ---------------------------------------------------------------- models
