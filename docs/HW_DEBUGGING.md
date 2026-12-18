@@ -139,3 +139,13 @@ only when both reads agree (with retries). The data capture confirms all 32
 operand words of a job are read correctly. The remaining stale-C corner is
 therefore downstream of the DMA - network FSM state or the C write/read -
 and is not an operand-read problem. Random dense suites remain exact.
+
+Update (final, 2026-12-18): with the FSM start-override and RUN watchdog,
+two more dense random suites came back 0/400 (seeds 1 and 3), so dense
+integer products are exact. The one-hot sweep still fails (6/10): the data
+capture write pointer advances by ~320 entries per failing run (160 read
+captures for 32 words), i.e. the double-read verification sees *different
+data for the same address* and retries until it gives up. That means the
+memory port still hands the DMA foreign data during part of a job; the
+remaining fix is real arbitration (or a command queue) between the host
+read engine and the DMA, not another host-side workaround.

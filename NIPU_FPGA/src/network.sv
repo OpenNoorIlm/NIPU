@@ -150,24 +150,39 @@ module network #(
     // Control FSM, advanced only on `ce` edges (MAC rate).
     typedef enum logic [2:0] {IDLE, LOAD_C, RUN, LATCH_OUT, DONE} state_t;
     state_t state;
+    logic [5:0] run_cnt;         // ce beats spent in RUN (watchdog)
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state <= IDLE;          // wait for a start pulse
             load  <= 0;             // compressors not loading
             start_seen <= 0;        // no pending start
+            run_cnt <= 0;
         end else begin
-            // start is a 1-cycle pulse at 100 MHz: latch it until a ce edge
+            // start is a 1-cycle pulse at the logic clock: latch it until a ce edge
             if (start) start_seen <= 1'b1;
-            if (ce) begin                                    // FSM advances every 16th cycle
+            if (ce) begin                                    // FSM advances every 32nd cycle
                 case (state)
                     IDLE:      if (start_seen || start) begin start_seen <= 1'b0; state <= LOAD_C; load <= 1; end  // consume request, arm compressors
-                    LOAD_C:    begin load <= 0; state <= RUN; end       // one beat of load, then compute
-                    RUN:       if (&comp_done) state <= LATCH_OUT;     // all four compressors drained
+                    LOAD_C:    begin load <= 0; run_cnt <= 0; state <= RUN; end       // one beat of load, then compute
+                    RUN: begin
+                        run_cnt <= run_cnt + 6'd1;
+                        // done when every compressor drained; the watchdog
+                        // recovers a run that never reports done
+                        if (&comp_done || run_cnt > 6'd32) state <= LATCH_OUT;
+                    end
                     LATCH_OUT: state <= DONE;                          // let accumulators settle
                     DONE:      state <= IDLE;                          // done stays high for one ce period
                     default:   state <= IDLE;                          // recover from illegal states
                 endcase
+                // start override (last assignment wins): a new START always
+                // restarts the run, whatever state the FSM is in, so a stuck
+                // run can never swallow the next job
+                if (start_seen) begin
+                    start_seen <= 1'b0;
+                    state <= LOAD_C;
+                    load <= 1;
+                end
             end
         end
     end
