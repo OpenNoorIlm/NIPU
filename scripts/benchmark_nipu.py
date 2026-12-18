@@ -198,6 +198,7 @@ class Nipu:
         """
         if not self.stable:
             self.config(cfg | 0x4000)      # bit 14: read results as raw binary
+        self.clear()                      # every run starts from a known state
         if not self.write_bulk_verified(0, list(a_vec) + list(b_vec)):
             raise RuntimeError("operand load did not verify")
         self.start()
