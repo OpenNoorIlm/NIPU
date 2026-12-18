@@ -184,7 +184,8 @@ module nipu_top (
                             state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
                         OP_CONFIG: begin cfg_reg <= pkt_data; state <= IDLE; end // update precision config
-                        OP_READ: begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end // queue read engine
+                        OP_READ: if (dma_state == 4'd0) begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end // only while the DMA is idle
+                                 else state <= IDLE;   // host retries the read
                     endcase
                 end
             endcase

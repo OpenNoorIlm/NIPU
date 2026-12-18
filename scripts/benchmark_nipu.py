@@ -56,7 +56,7 @@ class Nipu:
     def start(self, src=0):
         self.pkt(OP_START | src, 0)
 
-    def read_block(self, addr, count=32, timeout=0.8, retries=1):
+    def read_block(self, addr, count=32, timeout=0.8, retries=3):
         """Read a block, draining leftovers first so blocks never splice.
 
         The read engine streams exactly `count` lines of 4 hex digits + CRLF.
