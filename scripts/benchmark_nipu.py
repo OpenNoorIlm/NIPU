@@ -134,7 +134,9 @@ class Nipu:
                 if c == last:
                     break
                 last = c
-            if last and last[31] != 0xBEEF:      # C was really written
+            probe = self.read_block(0x3FFE, 6)  # a_mem[0] must hold the first operand
+            loaded = bool(probe) and probe[0] == (payload[0] & 0xFFFF)
+            if last and last[31] != 0xBEEF and loaded:   # C really written, operands fresh
                 break
         return last
 

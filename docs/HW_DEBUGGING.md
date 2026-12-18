@@ -102,14 +102,15 @@ agreement.
 ## Remaining failure (open)
 
 With all the fixes above and the logic clock at 6.25 MHz, dense random 4x4
-integer products are exact in two full suites (0/400 and 4/400 wrong), but a
-small fraction of runs still return the previous result: the DMA completes
-LOAD_NET with a stale `read_buffer` entry (a read is lost while the job still
-advances), and C keeps the old value. The one-hot sweep shows it most often
-(6/10), because those runs are very short. A logic analyzer capture of
-`ddr3_rd` / `ddr3_data_ready` / `mem_busy` around a lost read is the next
-step; the probe words (6,7,8) already expose the DMA, network and read-engine
-states.
+integer products are exact in full suites (0/400 wrong on seeds 1, 2 and 4;
+4/400 on seed 3), with operands verified and results read reliably. A small
+fraction of very short runs (one-hot A, single B row - the negative sweep)
+still return the previous result: the DMA completes LOAD_NET with a stale
+`read_buffer[0]` because a read is lost while the job still advances. The
+host now checks `a_mem[0]` through the debug probe and retries, which catches
+most but not all of these. A logic-analyzer capture of `ddr3_rd` /
+`ddr3_data_ready` / `mem_busy` around a lost read is the next step; the probe
+words (6, 7, 8) already expose the DMA, network and read-engine states.
 
 ## Next step for 100%
 
