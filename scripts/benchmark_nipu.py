@@ -50,6 +50,14 @@ class Nipu:
     def write_word(self, addr, data):
         self.pkt(addr, data)
 
+    def write_bulk(self, base, words):
+        """Bulk write: one CONFIG(magic) packet, a 16-bit count, then raw words."""
+        pkt = bytes([0xAA]) + (OP_CONFIG | base).to_bytes(4, "big") + (0xB10B).to_bytes(2, "big")
+        pkt += len(words).to_bytes(2, "big")
+        for w in words:
+            pkt += (int(w) & 0xFFFF).to_bytes(2, "big")
+        self.ser.write(pkt)
+
     def config(self, cfg):
         self.pkt(OP_CONFIG, cfg)
 
@@ -119,6 +127,23 @@ class Nipu:
             return []
         return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
 
+    def load_tiles(self, tiles):
+        """Load operand tiles into near-network memory, one bulk packet each.
+
+        Tile t lives at words t*64..t*63 (A at +0..15, B at +16..31, C lands at
+        +32..47), so a run can be started per tile without touching the link
+        between runs.
+        """
+        for t, payload in enumerate(tiles):
+            self.write_bulk(t * 64, [int(v) & 0xFFFF for v in payload])
+
+    def run_tile(self, t, cfg=0x0000):
+        """Run tile t (already loaded) and return its 32-word C block."""
+        self.config(cfg | 0x4000)          # bit 14: read results as raw binary
+        self.start(t * 64)
+        time.sleep(0.01)
+        return self.read_block_bin(t * 64 + 32)
+
     def run(self, cfg, a_vec, b_vec):
         """Write cfg + 16 A + 16 B words, start, return the 32-word C block.
 
@@ -127,10 +152,7 @@ class Nipu:
         while the memory port is free; the hardware does what it is told.
         """
         self.config(cfg | 0x4000)          # bit 14: read results as raw binary
-        for i in range(16):
-            self.write_word(i, int(a_vec[i]) & 0xFFFF)
-        for i in range(16):
-            self.write_word(16 + i, int(b_vec[i]) & 0xFFFF)
+        self.write_bulk(0, [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)])
         self.start()
         time.sleep(0.01)
         # the DMA reads A/B from words 0..31 and writes C at 32..63

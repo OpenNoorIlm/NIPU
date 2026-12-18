@@ -144,9 +144,13 @@ module nipu_top (
     );
 
     // UART Packet Parser
-    typedef enum logic [2:0] {IDLE, ADDR0, ADDR1, ADDR2, ADDR3, DATA0, DATA1, EXEC} state_t; // byte-level packet FSM
+    typedef enum logic [3:0] {IDLE, ADDR0, ADDR1, ADDR2, ADDR3, DATA0, DATA1, EXEC,
+                             STREAM_CNT0, STREAM_CNT1, STREAM_D0, STREAM_D1} state_t; // byte-level packet FSM
     state_t state;
     logic [31:0] pkt_addr; logic [15:0] pkt_data;              // decoded address / data
+    logic [15:0] stream_cnt;                                    // words left in a bulk stream
+    logic [26:0] stream_addr;                                   // next word address in the stream
+    logic [7:0]  stream_byte;                                   // first byte of the word being assembled
     wire  [26:0] clean_addr = {pkt_addr[26:18], 2'b00, pkt_addr[15:0]}; // drop op bits [17:16], keep word address
     logic read_req_flag; logic [26:0] read_addr;               // pending read request
     logic uart_wr; logic [26:0] uart_addr; logic [15:0] uart_din; // UART-initiated write command
@@ -189,15 +193,36 @@ module nipu_top (
                             state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
                         OP_CONFIG: begin
-                            cfg_reg <= pkt_data;
-                            // explicit CLEAR command: magic payload resets the
-                            // DMA and the MAC array state (host-controlled)
-                            if (pkt_data == 16'hC1EA) cmd_clear <= 1;
-                            state <= IDLE;
+                            if (pkt_data == 16'hB10B) begin
+                                // bulk write: a count and that many raw words
+                                // follow, written to consecutive addresses
+                                stream_addr <= clean_addr;
+                                state <= STREAM_CNT0;
+                            end else begin
+                                cfg_reg <= pkt_data;
+                                // explicit CLEAR command: magic payload resets the
+                                // DMA and the MAC array state (host-controlled)
+                                if (pkt_data == 16'hC1EA) cmd_clear <= 1;
+                                state <= IDLE;
+                            end
                         end
                         OP_READ: if (dma_state == 4'd0) begin read_addr <= clean_addr; read_req_flag <= 1; state <= IDLE; end // only while the DMA is idle
                                  else state <= IDLE;   // host retries the read
                     endcase
+                end
+                STREAM_CNT0: if (rx_valid) begin stream_cnt[15:8] <= rx_data; state <= STREAM_CNT1; end
+                STREAM_CNT1: if (rx_valid) begin
+                    stream_cnt[7:0] <= rx_data;
+                    state <= ({stream_cnt[15:8], rx_data} == 16'd0) ? IDLE : STREAM_D0;
+                end
+                STREAM_D0: if (rx_valid) begin stream_byte <= rx_data; state <= STREAM_D1; end
+                STREAM_D1: if (rx_valid) begin
+                    uart_addr <= stream_addr;
+                    uart_din  <= {stream_byte, rx_data};
+                    uart_wr   <= 1;
+                    stream_addr <= stream_addr + 27'd1;
+                    stream_cnt  <= stream_cnt - 16'd1;
+                    state <= (stream_cnt == 16'd1) ? IDLE : STREAM_D0;
                 end
             endcase
         end
