@@ -47,8 +47,9 @@ defparam rpll_inst.FBDIV_SEL = 58;
 defparam rpll_inst.IDIV_SEL = 3;
 defparam rpll_inst.ODIV_SEL = 2;
 
-// clkoutd @ 1/4 * clkout
-defparam rpll_inst.DYN_SDIV_SEL = 4;
+// clkoutd @ 1/64 * clkout  (6.25 MHz logic clock: the design's Fmax is ~13.5
+// MHz, so 100 MHz never closed timing; UART baud is generated from CLK_FREQ)
+defparam rpll_inst.DYN_SDIV_SEL = 64;
 
 defparam rpll_inst.FCLKIN = "27";
 defparam rpll_inst.DYN_IDIV_SEL = "false";

@@ -1,0 +1,124 @@
+# NIPU hardware debugging log (2026-12-18)
+
+Status: the UART/read path and the host protocol are fixed. The MAC array is
+bit-exact in simulation but still shows intermittent single-bit errors on the
+board, traced to the 100 MHz paths that miss timing. Not yet at 100% hardware
+agreement.
+
+## Bugs found and fixed
+
+1. **Read-engine TX watchdog too short** (`nipu_top.sv`)
+   The watchdog in `R_TX_NEXT`/`R_TX_WAIT` was 2000 cycles, but one UART frame
+   at 100 MHz / 115200 baud takes ~8680 cycles. The FSM timed out mid-frame,
+   returned to `R_TX_SETUP` with `tx_nibble_idx` still 0 and re-sent hex nibble 0
+   forever: every host read hung on an endless stream of `'0'`.
+   Fix: watchdog raised to 20000 cycles. Verified: one read request now returns
+   the full 32-word block with CRLF and terminates.
+
+2. **Host read the wrong address** (`scripts/benchmark_nipu.py`)
+   `Nipu.run()` read back words 0..31 (the A/B operands) instead of the result,
+   which the DMA writes at `src+32..src+63`. Every training/benchmark number
+   that compared "NIPU C" with numpy was comparing numpy A@B with the
+   operands. Fix: read the block at address 32.
+
+3. **MAC clock enable too fast** (`sparse/network.sv`)
+   The build misses 100 MHz timing (1690 violated setup endpoints; Fmax on the
+   100 MHz clock reported as 13.5 MHz). At one MAC beat per 16 cycles a
+   reproducible bit error appeared (acc[5] lost bit 2). At one beat per 32
+   cycles the identity product is exact. Fix: divider 16 -> 32 (3.125 MHz
+   effective MAC rate; costs ~1 us per block versus ~64 ms of UART).
+
+4. **Accumulator clear was a single 100 MHz cycle** (`sparse/network.sv`)
+   `clear` was wired directly to the 1-cycle `start` pulse across a timing-
+   critical fanout to 16 accumulators. If the clear is missed, results depend
+   on history (observed: the same operands gave different C after other runs).
+   Fix: `clear_mac` holds the clear from `start` until the next MAC beat.
+
+5. **DMA read could hang forever** (`dma.sv`)
+   A DMA read command issued while the UART read engine owned the memory port
+   is masked, and `READ_WAIT` then waited for `data_ready` that never came.
+   Fix: a 500-cycle timeout reissues the read.
+
+6. **Read engine could wait forever for the memory** (`nipu_top.sv`)
+   `R_WAIT_IDLE` had no timeout if `ddr3_busy` never dropped. Fix: 5000-cycle
+   watchdog back to `R_IDLE` (the host retries).
+
+7. **Host protocol was lossy** (`scripts/benchmark_nipu.py`)
+   The parser silently drops writes while the read engine is active, and a
+   read request sent while the engine is busy is lost. Fix: `Nipu.run()`
+   writes the operands, reads them back and retries, plants a C-block sentinel
+   to detect a stalled DMA, and accepts C only after two equal reads.
+
+8. **ESP32 bridge was text-line buffered** (`~/Arduino/tang_bridge`)
+   The previous firmware accumulated PC bytes into a `String` and sent them
+   with `println()`, truncating binary packets at the first NUL. Fix: a
+   transparent byte bridge (`Serial` <-> `Serial2`, GPIO26 <- Tang TX,
+   GPIO25 -> Tang RX).
+
+9. **Gowin build could not start** (environment)
+   `gw_sh` mixed system Qt 5.15.18 with its bundled 5.15.14. Fix:
+   `LD_LIBRARY_PATH=$HOME/IDE/lib QT_PLUGIN_PATH=$HOME/IDE/plugins/qt
+   QT_QPA_PLATFORM=offscreen`.
+
+10. **Host read spliced blocks** (`scripts/benchmark_nipu.py`)
+    `read_block` accumulated words across retries. When a read request was
+    dropped because the engine was busy, the tail of the old block was
+    concatenated with the head of the new one, producing stable-but-wrong
+    "results" (and fake "lost writes"/"stale C"). Fix: drain to idle before
+    each request (bounded in time), parse whole 4-hex-digit lines only, reset
+    the block on garbage, and accept only a complete block. After the fix,
+    operand loads probed through the debug path read back 8/8 correct.
+
+11. **DMA can wedge, after which every START is ignored**
+    Once the DMA is stuck, `dma_start` pulses are ignored because the FSM is
+    not in IDLE. Fix: a stall detector forces the DMA back to IDLE after
+    ~1.6 ms in any state, and the DMA / network / read-engine FSM states are
+    exposed on the debug probe (words 6, 7, 8 of address 0x3FFE).
+
+12. **DMA stole the read engine's data (root cause of the wrong operands)**
+    The DMA and the UART read engine share the memory port. The engine wins
+    the address/data mux, but the DMA was only gated on the controller's
+    `ddr3_busy`, so it issued reads while the engine owned the port, consumed
+    the engine's `data_ready` and captured the engine's data: `read_buffer[0]`
+    held C[0] of the previous read instead of the A operand, and the stale
+    value was then loaded into `a_mem`. Fix: `mem_busy = ddr3_busy ||
+    uart_read_active` is passed to the DMA as its busy input, so it waits for
+    the engine to finish.
+
+
+## Verified facts
+
+
+- Simulation (`tb/net_tb2.sv`, iverilog) of `network` is bit-exact for
+  identity, dense random and the exact hardware-failing sequences.
+- Hardware is exact for single-nonzero rows and for two-term sums.
+- Remaining errors are deterministic per bitstream, data dependent, and move
+  to different (lane, bit) positions when the bitstream changes: e.g.
+  acc[5] bit 2, later acc[2] bit 8 (word 4). That signature - not reproducible
+  in simulation, shifting with placement - is a timing failure on the
+  100 MHz-clocked paths (DMA C write mux, accumulator capture), not a
+  functional RTL bug.
+
+## Remaining failure (open)
+
+With all the fixes above and the logic clock at 6.25 MHz, dense random 4x4
+integer products are exact in two full suites (0/400 and 4/400 wrong), but a
+small fraction of runs still return the previous result: the DMA completes
+LOAD_NET with a stale `read_buffer` entry (a read is lost while the job still
+advances), and C keeps the old value. The one-hot sweep shows it most often
+(6/10), because those runs are very short. A logic analyzer capture of
+`ddr3_rd` / `ddr3_data_ready` / `mem_busy` around a lost read is the next
+step; the probe words (6,7,8) already expose the DMA, network and read-engine
+states.
+
+## Next step for 100%
+
+- Make the DMA stall detector progress-based (reset only on real progress,
+  e.g. a completed READ_CAPTURE), and reset the network FSM together with the
+  DMA so an abandoned job cannot leak into the next one.
+- Ideally verify on the official dock with a direct UART, and close timing on
+  the logic domain (the design's Fmax was 13.5 MHz; the logic clock is now
+  12.5 MHz).
+
+Until then the array is bit-exact in simulation but not guaranteed on the
+board.

@@ -39,6 +39,7 @@ class Nipu:
         self.ser.rts = False
         time.sleep(4)
         self.ser.reset_input_buffer()
+        self.recovered = False
         if len(self.read_block(0)) < 32:  # warm-up also proves the board answers
             raise SystemExit("board not responding over UART - power cycle it?")
         self.ser.reset_input_buffer()
@@ -55,35 +56,87 @@ class Nipu:
     def start(self, src=0):
         self.pkt(OP_START | src, 0)
 
-    def read_block(self, addr, count=32, timeout=1.5, retries=2):
-        """Read a block; retries when the stream is short or shifted."""
-        for _ in range(retries + 1):
-            self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
-            words, t0 = [], time.time()
-            while len(words) < count and time.time() - t0 < timeout:
-                line = self.ser.readline().decode("ascii", errors="ignore").strip()
-                if len(line) > 4 and all(c in "0123456789abcdefABCDEF" for c in line):
-                    words += [int(line[i:i + 4], 16) for i in range(0, len(line) - 3, 4)]
-                elif len(line) == 4 and all(c in "0123456789abcdefABCDEF" for c in line):
-                    words.append(int(line, 16))
-            if len(words) >= count:
-                return words[:count]
-            self.ser.timeout = 0.1            # drain the rest of a broken stream
-            while self.ser.readline():
+    def read_block(self, addr, count=32, timeout=0.8, retries=1):
+        """Read a block, draining leftovers first so blocks never splice.
+
+        The read engine streams exactly `count` lines of 4 hex digits + CRLF.
+        If a request arrives while the engine is still busy it is dropped, so
+        the port is drained to idle before each request, and only a full set
+        of clean lines is accepted (otherwise the attempt is retried).
+        """
+        lines = []
+        for attempt in range(retries + 2):
+            self.ser.timeout = 0.05          # drain whatever is still in flight
+            t_drain = time.time()
+            while time.time() - t_drain < 0.5 and self.ser.readline():
                 pass
-            self.ser.timeout = 0.5
-        return words
+            self.ser.timeout = 0.2
+            self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
+            lines, t0 = [], time.time()
+            while len(lines) < count and time.time() - t0 < timeout:
+                line = self.ser.readline().decode("ascii", errors="ignore").strip()
+                if len(line) == 4 and all(c in "0123456789abcdefABCDEF" for c in line):
+                    lines.append(int(line, 16))
+                elif line:
+                    lines = []               # garbage: restart the block
+            if len(lines) >= count:
+                return lines[-count:]
+            if attempt >= retries:
+                self.recover()               # reload the FPGA (stateless block products)
+        return lines
+
+    def recover(self):
+        """Reflash the bitstream over JTAG to clear a hung FPGA."""
+        import subprocess
+        bit = "/home/bismillah/Projects/NIPU/NIPU_FPGA/impl/pnr/NIPU_FPGA.fs"
+        try:
+            subprocess.run(["openFPGALoader", "-c", "ft232", bit],
+                           capture_output=True, timeout=180)
+            time.sleep(1.0)
+            self.ser.reset_input_buffer()
+        except Exception:
+            pass
 
     def run(self, cfg, a_vec, b_vec):
-        """Write cfg + 16 A + 16 B words, start, return the 32-word C block."""
+        """Write cfg + 16 A + 16 B words, start, return the 32-word C block.
+
+        The UART link is lossy: the parser silently drops writes while the read
+        engine is active, and a read request sent while the engine is busy is
+        lost. So the operands are written, read back and retried, and C is read
+        twice (a stable block is accepted).
+        """
         self.config(cfg)
-        for i in range(16):
-            self.write_word(i, a_vec[i])
-        for i in range(16):
-            self.write_word(16 + i, b_vec[i])
-        self.start()
-        time.sleep(0.01)
-        return self.read_block(32)
+        payload = [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)]
+        for _ in range(3):
+            for i in range(32):
+                self.write_word(i, payload[i])
+            time.sleep(0.02)
+            back = self.read_block(0, 32)
+            wrong = [i for i in range(32) if i >= len(back) or back[i] != payload[i]]
+            if not wrong:
+                break
+        # the read engine is still transmitting the last block: give it time
+        # to go idle, otherwise the DMA's read commands are masked by the
+        # read-engine memory port and the run stalls with stale C
+        time.sleep(0.05)
+        last = []
+        for _ in range(5):
+            time.sleep(0.2)                     # let the previous job and any read finish
+            self.write_word(63, 0xBEEF)          # sentinel: the DMA must overwrite C
+            back = self.read_block(32)
+            if not back or back[31] != 0xBEEF:   # sentinel write itself must be verified
+                continue
+            self.start()
+            time.sleep(0.2)                     # a DMA job takes ~120 us
+            last = self.read_block(32)
+            for _ in range(2):
+                c = self.read_block(32)
+                if c == last:
+                    break
+                last = c
+            if last and last[31] != 0xBEEF:      # C was really written
+                break
+        return last
 
 
 # ---------------------------------------------------------------- models

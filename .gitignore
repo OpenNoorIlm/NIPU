@@ -20,3 +20,6 @@ __pycache__/
 # ModelSim work libs (moved to archive/)
 work_uart/
 *.vstf
+
+# Local recovery notes (not part of the project)
+recovered/

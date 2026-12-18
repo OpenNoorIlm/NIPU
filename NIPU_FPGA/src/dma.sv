@@ -54,7 +54,9 @@ module dma (
     output logic        net_we, output logic        net_sel,   // operand write enable / A(0) or B(1) select
     output logic [3:0]  net_addr, output logic [15:0] net_wdata, // operand address / operand word
     input  logic [511:0] net_c_mem, output logic        net_start, input  logic        net_done, // result / start / finished
-    output logic [15:0] dbg_rb0                                  // debug: first read word
+    output logic [15:0] dbg_rb0,                                 // debug: first read word
+    output logic [3:0]  dbg_state,                               // debug: FSM state
+    output logic        job_abort                               // 1-cycle pulse: the job was abandoned
 );
     typedef enum logic [3:0] {
         IDLE, READ_REQ, READ_WAIT, READ_CAPTURE, LOAD_NET, MAC_START, MAC_WAIT, WRITE_REQ, DONE
@@ -63,15 +65,26 @@ module dma (
     
     logic [5:0] idx;                               // 0..31 word index (read, load and write phases)
     logic [5:0] cap_cnt;                           // burst-latency counter in READ_CAPTURE
+    logic [9:0] rd_wdog;                           // READ_WAIT timeout: reissue a lost read
+    logic [23:0] no_progress;                      // cycles since the last real progress
     logic [15:0] read_buffer [0:31];               // 32-word staging buffer for A and B
+    // progress markers: a captured read word or an operand/result write
+    wire progress_ev = (state == READ_CAPTURE && cap_cnt == 6'd30) ||
+                       (state == LOAD_NET && net_we) || (state == WRITE_REQ && ddr3_wr);
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin                      // reset: idle and deassert all commands
             state <= IDLE; ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_sel <= 0; net_start <= 0; idx <= 0; done <= 0;
-            ddr3_addr <= 0; ddr3_din <= 0; cap_cnt <= 0;
+            ddr3_addr <= 0; ddr3_din <= 0; cap_cnt <= 0; no_progress <= 0; job_abort <= 0;
         end else begin
             ddr3_rd <= 0; ddr3_wr <= 0; net_we <= 0; net_start <= 0; // default: commands are 1-cycle pulses
             ddr3_din <= 16'd0; 
+            job_abort <= 0;
+            // progress watchdog: a job with no captured/written word for ~32 ms
+            // (longer than any host read block) is stuck - drop it and reset the
+            // network so it cannot leak into the next job
+            if (state == IDLE || progress_ev) no_progress <= 0;
+            else no_progress <= no_progress + 24'd1;
 
             case (state)
                 IDLE: begin
@@ -81,17 +94,24 @@ module dma (
                 
                 // 1. Read Matrices A and B (32 words)
                 READ_REQ: begin
+                    rd_wdog <= 0;
                     if (!ddr3_busy) begin          // only issue when the controller is free
                         ddr3_addr <= src_addr + idx; ddr3_rd <= 1; state <= READ_WAIT; // A at +0..15, B at +16..31
                     end
                 end
                 
                 READ_WAIT: begin
+                    rd_wdog <= rd_wdog + 1;
                     if (ddr3_data_ready) begin
                         // data_ready marks the command slot, not valid data: the
                         // DDR3 burst lands ~14 cycles later. Wait it out first.
                         cap_cnt <= 0;
                         state <= READ_CAPTURE;
+                    end else if (rd_wdog > 10'd500) begin
+                        // the read command was masked (e.g. the UART read engine
+                        // owned the memory port) and no data will ever arrive:
+                        // reissue it instead of hanging forever
+                        state <= READ_REQ;
                     end
                 end
 
@@ -142,8 +162,16 @@ module dma (
                 DONE: begin done <= 1; state <= IDLE; end // pulse done and re-arm
                 default: state <= IDLE;
             endcase
+            // stall override (last assignment wins): a stuck job never blocks
+            // the next START
+            if (no_progress > 24'd400_000 && state != IDLE) begin
+                no_progress <= 0;
+                state <= IDLE;
+                job_abort <= 1;
+            end
         end
     end
 
     assign dbg_rb0 = read_buffer[0];               // expose the first operand word for debug
+    assign dbg_state = state;                      // expose the FSM state for debug
 endmodule

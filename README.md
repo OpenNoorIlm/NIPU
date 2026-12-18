@@ -1,4 +1,4 @@
-# NIPU — Neural Instruction Processing Unit
+# NIPU — Neural Intelligence Processing Unit
 
 ### *An open-source, runtime-parameterizable AI accelerator. One MAC, every precision — INT1–INT16, FP1–BF16, and custom formats — without adding MACs.*
 

@@ -62,7 +62,7 @@ module nipu_top (
     end
 
     logic [7:0] rx_data; logic rx_valid;                     // received byte + valid strobe
-    uart_rx #(.CLK_FREQ(100_000_000), .BAUD_RATE(115_200)) u_rx ( // host UART receiver, 115200 baud
+    uart_rx #(.CLK_FREQ(6_250_000), .BAUD_RATE(115_200)) u_rx ( // host UART receiver, 115200 baud
         .clk(clk_100m), .rst_n(sys_rst_n), .rx_pin(uart_rx_in), .rx_data(rx_data), .rx_valid(rx_valid)
     );
 
@@ -108,18 +108,22 @@ module nipu_top (
     );
 
     logic dma_start, dma_done, net_we, net_sel, net_start, net_done; // DMA + network control
+    wire mem_busy;   // memory port busy: controller busy OR the UART read engine owns it
     logic [3:0] net_addr; logic [15:0] net_wdata; logic [511:0] net_c_mem; // MAC operand write port + result
     logic [26:0] dma_src_addr, dma_addr; logic dma_wr, dma_rd; logic [15:0] dma_din; // DMA memory port
     // Debug observability: reading address 0x3FFE returns internal probe words
     logic [15:0] dbg_a0, dbg_b0, dbg_rb0; logic [31:0] dbg_c0; // probes: A, B, DMA buffer word, C
+    logic [3:0] dma_state; logic [2:0] net_state;             // probes: DMA / network FSM states
+    logic dma_abort;                                          // DMA abandoned a stuck job
+    wire  net_rst_n = sys_rst_n && !dma_abort;                 // reset the network with the DMA
 
     dma u_dma (                                          // moves operands/results between memory and MACs
         .clk_100m(clk_100m), .sys_rst_n(sys_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
         .ddr3_wr(dma_wr), .ddr3_rd(dma_rd), .ddr3_addr(dma_addr), .ddr3_din(dma_din), // memory side
-        .ddr3_dout(ddr3_dout), .ddr3_data_ready(ddr3_data_ready), .ddr3_busy(ddr3_busy),
+        .ddr3_dout(ddr3_dout), .ddr3_data_ready(ddr3_data_ready), .ddr3_busy(mem_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata), // MAC side
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done),
-        .dbg_rb0(dbg_rb0)
+        .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .job_abort(dma_abort)
     );
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
@@ -128,10 +132,10 @@ module nipu_top (
     // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
     // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
     network #(.USE_FLOAT(1'b1), .INT_EN(1'b1), .FLOAT_ROWS(1)) u_network ( // MAC array
-        .clk(clk_100m), .rst_n(sys_rst_n), .cfg(cfg_reg),      // runtime precision select
+        .clk(clk_100m), .rst_n(net_rst_n), .cfg(cfg_reg),      // runtime precision select
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata), // operand load port
         .start(net_start), .c_mem(net_c_mem), .done(net_done), // compute handshake
-        .dbg_a0(dbg_a0), .dbg_b0(dbg_b0), .dbg_c0(dbg_c0)      // internal probes
+        .dbg_a0(dbg_a0), .dbg_b0(dbg_b0), .dbg_c0(dbg_c0), .dbg_state(net_state)      // internal probes
     );
 
     // UART Packet Parser
@@ -212,6 +216,7 @@ module nipu_top (
     logic [15:0] r_wdog;                  // stuck-state watchdog counter
 
     wire uart_read_active = (rstate != R_IDLE); // read engine owns the memory port while active
+    assign mem_busy = ddr3_busy || uart_read_active; // the DMA must not touch the port meanwhile
     assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr);          // writes from UART or DMA
     assign ddr3_rd = uart_read_active ? rd_pulse : dma_rd;                  // reads from engine or DMA
     assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr); // port address mux
@@ -228,6 +233,9 @@ module nipu_top (
             6'd3:    dbg_word = dbg_c0[31:16];
             6'd4:    dbg_word = dbg_rb0;
             6'd5:    dbg_word = cfg_reg;
+            6'd6:    dbg_word = {12'b0, dma_state};
+            6'd7:    dbg_word = {13'b0, net_state};
+            6'd8:    dbg_word = {10'b0, rstate};
             default: dbg_word = 16'hDEAD;   // marker for out-of-range probe
         endcase
     end
@@ -250,6 +258,8 @@ module nipu_top (
                     end
                 end
                 R_WAIT_IDLE: if (!ddr3_busy) begin rd_pulse <= 1; r_wdog <= 0; rstate <= R_WAIT_BUSY; end // memory free: issue read
+                    else if (r_wdog > 16'd5000) begin r_wdog <= 0; rstate <= R_IDLE; end // watchdog: drop the request, host retries
+                    else r_wdog <= r_wdog + 16'd1;
                 R_WAIT_BUSY: if (ddr3_busy) rstate <= R_WAIT_DATA;                        // wait for controller to accept
                     else if (r_wdog > 16'd200) begin r_wdog <= 0; rstate <= R_IDLE; end     // watchdog: lost request
                     else r_wdog <= r_wdog + 16'd1;
@@ -281,7 +291,7 @@ module nipu_top (
                 R_TX_WAIT: begin
                     uart_tx_start <= 0;
                     if (uart_tx_busy) begin r_wdog <= 0; rstate <= R_TX_NEXT; end // wait until TX accepts the byte
-                    else if (r_wdog > 16'd2000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
+                    else if (r_wdog > 16'd20000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
                     else r_wdog <= r_wdog + 16'd1;
                 end
                 R_TX_NEXT: begin
@@ -295,14 +305,14 @@ module nipu_top (
                             tx_nibble_idx <= tx_nibble_idx + 1; // next nibble / CR / LF
                             rstate <= R_TX_SETUP;
                         end
-                    end else if (r_wdog > 16'd2000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
+                    end else if (r_wdog > 16'd20000) begin r_wdog <= 0; rstate <= R_TX_SETUP; end
                     else r_wdog <= r_wdog + 16'd1;
                 end
             endcase
         end
     end
 
-    uart_tx #(.CLK_FREQ(100_000_000), .BAUD_RATE(115_200)) u_tx ( // host UART transmitter
+    uart_tx #(.CLK_FREQ(6_250_000), .BAUD_RATE(115_200)) u_tx ( // host UART transmitter
         .clk(clk_100m), .rst_n(sys_rst_n),
         .tx_start(uart_tx_start), .tx_data(uart_tx_data),
         .tx_pin(uart_tx_out), .tx_busy(uart_tx_busy)

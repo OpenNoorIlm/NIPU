@@ -21,7 +21,7 @@
 //   dbg_a0/dbg_b0/dbg_c0     single-word taps for on-chip debug (UART path)
 //
 // Flow
-//   The MAC lanes are clock-enabled every 16th cycle (ce), because the float
+//   The MAC lanes are clock-enabled every 32nd cycle (ce), because the float
 //   MAC is a deep combinational chain. On a start pulse the FSM loads the
 //   compressors (LOAD_C), lets them stream A (RUN) until all four report done,
 //   then passes through LATCH_OUT and DONE before returning to IDLE.
@@ -42,7 +42,8 @@ module network #(
     // debug observability (on-chip probing via the UART read path)
     output logic [15:0] dbg_a0,              // a_mem[0] tap
     output logic [15:0] dbg_b0,              // b_mem[0] tap
-    output logic [31:0] dbg_c0               // c_reg[0] tap
+    output logic [31:0] dbg_c0,              // c_reg[0] tap
+    output logic [2:0]  dbg_state            // FSM state tap
 );
     logic [15:0] a_mem [0:15];   // A operands: 16 x 16-bit, 4 per sparse row
     logic [15:0] b_mem [0:15];   // B operands: 16 x 16-bit, 4 groups of 4
@@ -63,26 +64,36 @@ module network #(
     end
 
     logic load;                        // load pulse into all four compressors
+    // Stretched accumulator clear: `start` is a 1-cycle pulse at 100 MHz, and
+    // its fanout to the 16 accumulators is a long, timing-critical path (the
+    // build misses 100 MHz). Holding clear until the next MAC beat gives it
+    // many cycles to settle, so the clear can never be missed.
+    logic clear_mac;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n)     clear_mac <= 1'b0;
+        else if (start) clear_mac <= 1'b1;
+        else if (ce)    clear_mac <= 1'b0;
+    end
     logic [3:0] comp_valid, comp_done;  // per-compressor: output valid / fully drained
     logic signed [15:0] comp_val [0:3]; // current non-zero A value of each row
     logic [1:0]  comp_idx [0:3];        // its index 0..3 inside the row (selects B)
 
-    // MAC datapath clock enable: advances once every 16 cycles (6.25 MHz
+    // MAC datapath clock enable: advances once every 32 cycles (3.125 MHz
     // effective). The float MAC's combinational path (~72 ns, 64 levels) is
     // far too deep for 100 MHz, while all interfaces stay at 100 MHz.
     // Declared before the instances that consume it.
-    logic [3:0] div_cnt;    // free-running 4-bit divider counter
-    logic       ce;        // 1-cycle enable, asserted when div_cnt == 15
+    logic [4:0] div_cnt;    // free-running 5-bit divider counter
+    logic       ce;        // 1-cycle enable, asserted when div_cnt == 31
     logic       start_seen; // sticky start request, consumed on the next ce edge
 
     // 100 MHz -> 6.25 MHz enable generator (ce is high 1 cycle out of 16).
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            div_cnt <= 4'd0;               // restart the divider
+            div_cnt <= 5'd0;               // restart the divider
             ce      <= 1'b0;               // no enable out of reset
         end else begin
-            div_cnt <= div_cnt + 4'd1;      // 4-bit add: wraps 15 -> 0 naturally
-            ce      <= (div_cnt == 4'd15);  // registered compare: one-cycle pulse
+            div_cnt <= div_cnt + 5'd1;      // 5-bit add: wraps 31 -> 0 naturally
+            ce      <= (div_cnt == 5'd31);  // registered compare: one-cycle pulse
         end
     end
 
@@ -113,7 +124,7 @@ module network #(
             for (pj = 0; pj < 4; pj++) begin : MAC_COL
                 mac #(.USE_FLOAT(USE_FLOAT && (pi < FLOAT_ROWS)),   // float only in the first FLOAT_ROWS rows
                       .USE_INT(INT_EN || (USE_FLOAT && (pi >= FLOAT_ROWS)))) m (   // other rows fall back to int
-                    .clk(clk), .rst_n(rst_n), .clear(start), .ce(ce),   // start clears the accumulator
+                    .clk(clk), .rst_n(rst_n), .clear(clear_mac), .ce(ce),   // start clears the accumulator
                     .cfg(cfg),                        // shared datapath configuration
                     .a_val(comp_val[pi]),             // A value from row pi
                     .a_idx(comp_idx[pi]),             // which B element to use
@@ -167,4 +178,5 @@ module network #(
     assign dbg_a0 = a_mem[0];
     assign dbg_b0 = b_mem[0];
     assign dbg_c0 = c_reg[0];
+    assign dbg_state = state;
 endmodule
