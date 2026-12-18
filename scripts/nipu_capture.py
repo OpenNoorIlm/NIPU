@@ -51,15 +51,15 @@ def main():
     for blk in range(16):
         lo += nipu.read_block(0x3A00 + 32 * blk, 32)
         hi += nipu.read_block(0x3800 + 32 * blk, 32)
-    entries = [((hi[k] & 0x3F) << 16) | (lo[k] & 0xFFFF) for k in range(512)]
+    entries = [((hi[k] & 0x1FF) << 16) | (lo[k] & 0xFFFF) for k in range(512)]
     ordered = entries[dwr:] + entries[:dwr]
-    print(f"\ndata capture ({dwr} entries), last 32 reads of the job:")
-    print(" idx  read    expected")
-    for e in ordered[-32:]:
-        idx, val = (e >> 16) & 0x3F, e & 0xFFFF
-        exp = payload[idx] if idx < 32 else None
+    print(f"\ndata capture ({dwr} entries), last 64 reads of the job:")
+    print(" addr  read    expected")
+    for e in ordered[-64:]:
+        addr, val = (e >> 16) & 0x1FF, e & 0xFFFF
+        exp = payload[addr] if addr < 32 else None
         mark = "" if exp is None or exp == val else "   <-- MISMATCH"
-        print(f" {idx:3d}  {s16(val):7d} {s16(exp) if exp is not None else '-':>9}{mark}")
+        print(f" {addr:4d}  {s16(val):7d} {s16(exp) if exp is not None else '-':>9}{mark}")
 
     # ---- state capture: handshake history ----
     st = []

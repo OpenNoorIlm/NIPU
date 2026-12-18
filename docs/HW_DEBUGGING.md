@@ -159,3 +159,11 @@ same address (probe rb0) returns the *previous* operand (e.g. host reads
 That points at the memory-port mux/arbitration or dout capture, not at the
 MAC. Needs a logic analyzer on ddr3_addr/rd/dout, or an on-chip address+data
 comparator, to go further.
+
+Update: address+data capture shows a full job reads all 32 words at the
+correct addresses, each twice, agreeing - yet after one successful run the
+next jobs leave a_mem[0] and c_reg[0] unchanged (host wrote BSRAM[0], DMA read
+the old value), with the DMA and network back in IDLE. The same sequence
+sometimes passes. The remaining fault is a state-dependent race in the
+memory/DMA interplay that the current on-chip instrumentation cannot resolve
+further. Next: proper arbitration/command queue for the memory port.

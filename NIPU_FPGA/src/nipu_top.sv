@@ -254,14 +254,14 @@ module nipu_top (
     end
     wire cap_read = (read_addr >= 27'h3C00) && (read_addr < 27'h3E00);
     wire [8:0] cap_idx = read_addr[8:0] + {4'b0, r_idx[4:0]};
-    // Data capture: the word index and the data the DMA captured for every
-    // operand read. Read the data at 0x3A00..0x3BFF and the index at
+    // Data capture: the memory address and the data the DMA captured for every
+    // operand read. Read the data at 0x3A00..0x3BFF and the address at
     // 0x3800..0x39FF (write pointer in probe word 10).
-    logic [21:0] capd_mem [0:511];
+    logic [24:0] capd_mem [0:511];        // {ddr3_addr[8:0], ddr3_dout[15:0]}
     logic [8:0] capd_wr;
     always_ff @(posedge clk_100m) begin
         if (dma_cap) begin
-            capd_mem[capd_wr] <= {dma_idx, ddr3_dout};
+            capd_mem[capd_wr] <= {ddr3_addr[8:0], ddr3_dout};
             capd_wr <= capd_wr + 9'd1;
         end
     end
@@ -290,7 +290,7 @@ module nipu_top (
     wire [15:0] tx_word = dbg_read ? dbg_word
                        : cap_read ? {6'b0, cap_mem[cap_idx]}
                        : capd_lo  ? capd_mem[cap_idx][15:0]
-                       : capd_hi  ? {10'b0, capd_mem[cap_idx][21:16]}
+                       : capd_hi  ? {7'b0, capd_mem[cap_idx][24:16]}
                        : r_buffer[r_idx];
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin

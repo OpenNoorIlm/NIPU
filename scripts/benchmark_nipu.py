@@ -122,7 +122,7 @@ class Nipu:
         # read-engine memory port and the run stalls with stale C
         time.sleep(0.05)
         last = []
-        for _ in range(5):
+        for _ in range(10):
             time.sleep(0.2)                     # let the previous job and any read finish
             self.write_word(63, 0xBEEF)          # sentinel: the DMA must overwrite C
             back = self.read_block(32)
@@ -136,8 +136,9 @@ class Nipu:
                 if c == last:
                     break
                 last = c
-            probe = self.read_block(0x3FFE, 6)  # a_mem[0] must hold the first operand
-            loaded = bool(probe) and probe[0] == (payload[0] & 0xFFFF)
+            probe = self.read_block(0x3FFE, 6)  # operands must have landed
+            loaded = bool(probe) and probe[0] == (payload[0] & 0xFFFF) \
+                                 and probe[1] == (payload[16] & 0xFFFF)
             if last and last[31] != 0xBEEF and loaded:   # C really written, operands fresh
                 break
         return last
