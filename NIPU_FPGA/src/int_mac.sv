@@ -55,14 +55,18 @@ module int_mac (
     assign b_eff = (b & mask) | sign_mask_b;
 
     // widen to 32 bits so the product of two 16-bit values cannot overflow
-    logic signed [31:0] a_32, b_32, prod;
+    logic signed [31:0] a_32, b_32;
     assign a_32 = {{16{a_eff[15]}}, a_eff};   // sign-extend 16 -> 32 bits
     assign b_32 = {{16{b_eff[15]}}, b_eff};   // sign-extend 16 -> 32 bits
-    assign prod = a_32 * b_32;                // signed 32-bit product
+
+    // pipeline stage: register the product so the multiply and the accumulate
+    // add are on separate clock paths (shortens the critical path)
+    logic signed [31:0] prod_q;
+    always_ff @(posedge clk) prod_q <= a_32 * b_32;
 
     // 33-bit sum keeps the carry-out so the addition itself does not overflow
     logic signed [32:0] sum;
-    assign sum = prod + c;                   // c is sign-extended to 33 bits
+    assign sum = prod_q + c;                 // c is sign-extended to 33 bits
 
     assign result = sum[31:0];   // INT32 accumulator, wraps on overflow (standard)
 endmodule

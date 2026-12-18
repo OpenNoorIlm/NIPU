@@ -78,22 +78,22 @@ module network #(
     logic signed [15:0] comp_val [0:3]; // current non-zero A value of each row
     logic [1:0]  comp_idx [0:3];        // its index 0..3 inside the row (selects B)
 
-    // MAC datapath clock enable: advances once every 32 cycles (3.125 MHz
+    // MAC datapath clock enable: advances once every 32 cycles (0.2 MHz
     // effective). The float MAC's combinational path (~72 ns, 64 levels) is
     // far too deep for 100 MHz, while all interfaces stay at 100 MHz.
     // Declared before the instances that consume it.
-    logic [4:0] div_cnt;    // free-running 5-bit divider counter
+    logic [4:0] div_cnt;    // free-running divider counter
     logic       ce;        // 1-cycle enable, asserted when div_cnt == 31
     logic       start_seen; // sticky start request, consumed on the next ce edge
 
-    // 100 MHz -> 6.25 MHz enable generator (ce is high 1 cycle out of 16).
+    // 6.2 MHz -> 0.2 MHz enable generator (ce is high 1 cycle out of 32).
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             div_cnt <= 5'd0;               // restart the divider
             ce      <= 1'b0;               // no enable out of reset
         end else begin
             div_cnt <= div_cnt + 5'd1;      // 5-bit add: wraps 31 -> 0 naturally
-            ce      <= (div_cnt == 5'd31);  // registered compare: one-cycle pulse
+            ce      <= (div_cnt == 5'd31);   // registered compare: one-cycle pulse
         end
     end
 

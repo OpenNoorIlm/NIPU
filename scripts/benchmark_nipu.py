@@ -111,22 +111,23 @@ class Nipu:
         self.pkt(OP_CONFIG, 0xC1EA)
         time.sleep(0.01)
 
-    def read_block_bin(self, addr, count=32, timeout=0.5):
+    def read_block_bin(self, addr, count=32, timeout=0.5, retries=2):
         """Read a block in binary mode: 2 raw bytes per word, no framing."""
-        self.ser.timeout = 0.005
-        t_drain = time.time()
-        while time.time() - t_drain < 0.5 and self.ser.readline():
-            pass
-        self.ser.timeout = timeout
-        self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
-        data, t0 = b'', time.time()
-        while len(data) < count * 2 and time.time() - t0 < timeout:
-            chunk = self.ser.read(count * 2 - len(data))
-            if chunk:
-                data += chunk
-        if len(data) < count * 2:
-            return []
-        return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
+        for _ in range(retries + 1):
+            self.ser.timeout = 0.005
+            t_drain = time.time()
+            while time.time() - t_drain < 0.5 and self.ser.readline():
+                pass
+            self.ser.timeout = timeout
+            self.ser.write(bytes([0xAA]) + (OP_READ | addr).to_bytes(4, "big") + b"\x00\x00")
+            data, t0 = b'', time.time()
+            while len(data) < count * 2 and time.time() - t0 < timeout:
+                chunk = self.ser.read(count * 2 - len(data))
+                if chunk:
+                    data += chunk
+            if len(data) >= count * 2:
+                return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
+        return []
 
     def set_mode(self, cfg, stable=True):
         """Select the precision mode behaviour.
@@ -138,6 +139,35 @@ class Nipu:
         self.pkt(OP_CONFIG, 0xA5A5 if stable else 0x5A5A)
         self.stable = stable
 
+    def write_bulk_verified(self, base, words, tries=3):
+        """Bulk write, then verify with a binary readback and retry on mismatch.
+
+        A corrupted stream can no longer be used silently: the operands are
+        read back (2 bytes per word) and rewritten until they match.
+        """
+        words = [int(w) & 0xFFFF for w in words]
+        n = max(32, len(words))
+        for _ in range(tries):
+            self.write_bulk(base, words)
+            time.sleep(0.01)
+            back = self.read_block_bin(base, n)
+            if back[:len(words)] == words:
+                return True
+            # a corrupted stream can leave the parser mid-packet: force it
+            # back to IDLE with an idle gap longer than its inter-byte timeout
+            time.sleep(0.01)
+        # fall back to per-word writes with pauses (slower but reliable)
+        for _ in range(tries):
+            for i, w in enumerate(words):
+                self.write_word(base + i, w)
+                if i % 4 == 3:
+                    time.sleep(0.01)
+            time.sleep(0.02)
+            back = self.read_block_bin(base, n)
+            if back[:len(words)] == words:
+                return True
+        return False
+
     def load_tiles(self, tiles):
         """Load operand tiles into near-network memory, one bulk packet each.
 
@@ -145,8 +175,11 @@ class Nipu:
         +32..47), so a run can be started per tile without touching the link
         between runs.
         """
+        # verification reads need binary read mode (bit 14)
+        self.config(0x4000)
         for t, payload in enumerate(tiles):
-            self.write_bulk(t * 64, [int(v) & 0xFFFF for v in payload])
+            if not self.write_bulk_verified(t * 64, payload):
+                raise RuntimeError(f"tile {t} did not verify")
 
     def run_tile(self, t, cfg=0x0000):
         """Run tile t (already loaded) and return its 32-word C block."""
@@ -165,7 +198,8 @@ class Nipu:
         """
         if not self.stable:
             self.config(cfg | 0x4000)      # bit 14: read results as raw binary
-        self.write_bulk(0, [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)])
+        if not self.write_bulk_verified(0, list(a_vec) + list(b_vec)):
+            raise RuntimeError("operand load did not verify")
         self.start()
         time.sleep(0.01)
         # the DMA reads A/B from words 0..31 and writes C at 32..63

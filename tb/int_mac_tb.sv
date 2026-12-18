@@ -20,7 +20,7 @@ module int_mac_tb;
     task automatic check(input logic signed [15:0] aa, input logic signed [15:0] bb,
                          input logic signed [31:0] cc, input logic signed [31:0] exp);
         a = aa; b = bb; c = cc; int_width = 5'd8; // drive inputs, width = 8
-        #1;                                     // let combinational logic settle
+        @(posedge clk); #1;                      // one pipeline stage inside int_mac
         tests++;
         if (result !== exp) begin                 // compare against expectation
             $display("FAIL: %0d*%0d + %0d = %0d (want %0d)", a, b, c, result, exp);
