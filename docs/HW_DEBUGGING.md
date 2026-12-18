@@ -86,6 +86,16 @@ agreement.
     the engine to finish.
 
 
+13. **On-chip capture added** (`nipu_top.sv`)
+    A 512-entry circular buffer records every change of
+    {ddr3_rd, data_ready, mem_busy, dma_state, rstate} while a DMA job is
+    active, readable at 0x3C00..0x3DFF (write pointer in probe word 9).
+    Captured evidence: the DMA's operand read sequence is clean (32 reads,
+    each with a proper rd -> busy -> data_ready handshake, then LOAD_NET,
+    MAC, WRITE). The one-hot sweep still loses a run now and then, so a read
+    must occasionally be captured with stale data without any visible
+    handshake anomaly.
+
 ## Verified facts
 
 

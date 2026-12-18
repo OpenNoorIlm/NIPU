@@ -108,6 +108,8 @@ class Nipu:
         self.config(cfg)
         payload = [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)]
         for _ in range(3):
+            time.sleep(0.05)                # let the read engine finish first: writes are
+                                            # dropped while it owns the memory port
             for i in range(32):
                 self.write_word(i, payload[i])
             time.sleep(0.02)

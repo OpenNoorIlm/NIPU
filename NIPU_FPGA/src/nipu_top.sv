@@ -222,6 +222,26 @@ module nipu_top (
     assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr); // port address mux
     assign ddr3_din = uart_wr ? uart_din : dma_din;                         // write data mux
 
+    // Debug capture: records every change of the memory/DMA/read-engine
+    // handshake into a 512-entry circular buffer, readable at 0x3C00..0x3DFF
+    // (one 32-word block per read). Each entry is
+    // {ddr3_rd, data_ready, mem_busy, dma_state[3:0], rstate[2:0]}.
+    logic [9:0] cap_sample, cap_sample_q;
+    logic [9:0] cap_mem [0:511];
+    logic [8:0] cap_wr;
+    assign cap_sample = {ddr3_rd, ddr3_data_ready, mem_busy, dma_state, rstate};
+    always_ff @(posedge clk_100m) begin
+        cap_sample_q <= cap_sample;
+        // only record while a DMA job is active, so the 512 entries hold the
+        // job's history and are not flushed by later debug reads
+        if (cap_sample != cap_sample_q && dma_state != 4'd0) begin
+            cap_mem[cap_wr] <= cap_sample;
+            cap_wr <= cap_wr + 9'd1;
+        end
+    end
+    wire cap_read = (read_addr >= 27'h3C00) && (read_addr < 27'h3E00);
+    wire [8:0] cap_idx = read_addr[8:0] + {4'b0, r_idx[4:0]};
+
     // Debug probe: reading address 0x3FFE streams internal signals instead of memory
     wire dbg_read = (read_addr == 27'h0003FFE);
     logic [15:0] dbg_word;
@@ -236,10 +256,12 @@ module nipu_top (
             6'd6:    dbg_word = {12'b0, dma_state};
             6'd7:    dbg_word = {13'b0, net_state};
             6'd8:    dbg_word = {10'b0, rstate};
+            6'd9:    dbg_word = {7'b0, cap_wr};
             default: dbg_word = 16'hDEAD;   // marker for out-of-range probe
         endcase
     end
-    wire [15:0] tx_word = dbg_read ? dbg_word : r_buffer[r_idx]; // probe or memory word
+    wire [15:0] tx_word = dbg_read ? dbg_word
+                       : cap_read ? {6'b0, cap_mem[cap_idx]} : r_buffer[r_idx];
 
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
