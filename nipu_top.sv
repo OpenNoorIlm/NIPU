@@ -62,7 +62,7 @@ module nipu_top (
     end
 
     logic [7:0] rx_data; logic rx_valid;                     // received byte + valid strobe
-    uart_rx #(.CLK_FREQ(6_250_000), .BAUD_RATE(115_200)) u_rx ( // host UART receiver, 115200 baud
+    uart_rx #(.CLK_FREQ(24_890_000), .BAUD_RATE(115_200)) u_rx ( // host UART receiver, 115200 baud
         .clk(clk_100m), .rst_n(sys_rst_n), .rx_pin(uart_rx_in), .rx_data(rx_data), .rx_valid(rx_valid)
     );
 
@@ -404,7 +404,7 @@ module nipu_top (
         end
     end
 
-    uart_tx #(.CLK_FREQ(6_250_000), .BAUD_RATE(115_200)) u_tx ( // host UART transmitter
+    uart_tx #(.CLK_FREQ(24_890_000), .BAUD_RATE(115_200)) u_tx ( // host UART transmitter
         .clk(clk_100m), .rst_n(sys_rst_n),
         .tx_start(uart_tx_start), .tx_data(uart_tx_data),
         .tx_pin(uart_tx_out), .tx_busy(uart_tx_busy)

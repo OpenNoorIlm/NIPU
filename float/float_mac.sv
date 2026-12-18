@@ -189,11 +189,28 @@ module float_mac (
     wire c_sub = (c_mant[7]==1'b0) && !c_zero && !c_nan && !c_inf;
     wire c_eff_zero = c_zero | c_sub;
 
+    // ---- pipeline stage 1: register the product and the decoded addend ----
+    // The datapath is clock-enabled, so this latency is hidden inside a MAC
+    // beat; it splits the multiply stage from the align/add stage.
+    logic        q_prod_sign, q_prod_zero, q_prod_nan, q_prod_inf;
+    logic signed [10:0] q_prod_exp;
+    logic [7:0]  q_prod_mant;
+    logic        q_c_sign, q_c_zero, q_c_nan, q_c_inf;
+    logic signed [9:0] q_c_exp;
+    logic [7:0]  q_c_mant;
+    always_ff @(posedge clk) begin
+        q_prod_sign <= prod_sign; q_prod_exp  <= prod_exp;  q_prod_mant <= prod_mant;
+        q_prod_zero <= prod_zero; q_prod_nan  <= prod_nan;  q_prod_inf  <= prod_inf;
+        q_c_sign    <= c_sign;    q_c_exp     <= c_exp;     q_c_mant    <= c_mant;
+        q_c_zero    <= c_zero;    q_c_nan     <= c_nan;     q_c_inf     <= c_inf;
+    end
+    wire q_c_eff_zero = q_c_zero | c_sub;
+
     // align both terms on the larger exponent before adding
-    wire signed [10:0] max_exp = (prod_exp > c_exp) ? prod_exp : c_exp;
+    wire signed [10:0] max_exp = (q_prod_exp > q_c_exp) ? q_prod_exp : q_c_exp;
     // right-shift needed for each term to reach the common exponent
-    wire signed [10:0] shift_p_raw = max_exp - prod_exp;
-    wire signed [10:0] shift_c_raw = max_exp - c_exp;
+    wire signed [10:0] shift_p_raw = max_exp - q_prod_exp;
+    wire signed [10:0] shift_c_raw = max_exp - q_c_exp;
     // a term shifted past the adder's useful precision contributes nothing
     wire p_negligible = shift_p_raw > 11'sd20;
     wire c_negligible = shift_c_raw > 11'sd20;
@@ -202,15 +219,24 @@ module float_mac (
     wire [4:0] shift_c_cap = c_negligible ? 5'd20 : shift_c_raw[4:0];
 
     // apply the sign as a 32-bit two's-complement value
-    wire signed [31:0] signed_p_mant = prod_sign ? -$signed({24'd0, prod_mant}) : $signed({24'd0, prod_mant});
-    wire signed [31:0] signed_c_mant = c_sign    ? -$signed({24'd0, c_mant})    : $signed({24'd0, c_mant});
+    wire signed [31:0] signed_p_mant = q_prod_sign ? -$signed({24'd0, q_prod_mant}) : $signed({24'd0, q_prod_mant});
+    wire signed [31:0] signed_c_mant = q_c_sign    ? -$signed({24'd0, q_c_mant})    : $signed({24'd0, q_c_mant});
     // arithmetic right shift keeps the sign; negligible terms become 0
     wire signed [31:0] signed_p_aligned = p_negligible ? 32'sd0 : (signed_p_mant >>> shift_p_cap);
     wire signed [31:0] signed_c_aligned = c_negligible ? 32'sd0 : (signed_c_mant >>> shift_c_cap);
 
+    // ---- pipeline stage 2: register the aligned terms -------------------
+    logic signed [31:0] q_p_aligned, q_c_aligned;
+    logic signed [10:0] q_max_exp;
+    always_ff @(posedge clk) begin
+        q_p_aligned <= signed_p_aligned;
+        q_c_aligned <= signed_c_aligned;
+        q_max_exp   <= max_exp;
+    end
+
     // 33-bit signed sum keeps the carry/borrow bit above the 32-bit word
-    wire signed [32:0] signed_sum = {signed_p_aligned[31], signed_p_aligned}
-                                  + {signed_c_aligned[31], signed_c_aligned};
+    wire signed [32:0] signed_sum = {q_p_aligned[31], q_p_aligned}
+                                  + {q_c_aligned[31], q_c_aligned};
     wire sum_sign_raw = signed_sum[32];                 // sign of the result
     // magnitude of the sum (negate when negative) for normalization
     wire [32:0] sum_mag_raw = sum_sign_raw ? -signed_sum : signed_sum;
@@ -255,7 +281,7 @@ module float_mac (
     wire [7:0] sum_mant_norm = sum_shifted[7:0];
     // final exponent = aligned exponent + normalization shift (7-bit value
     // sign-extended to 11 bits) + 1 if rounding carried
-    wire signed [10:0] exp_wide = max_exp + {{4{norm_shift[6]}}, norm_shift}
+    wire signed [10:0] exp_wide = q_max_exp + {{4{norm_shift[6]}}, norm_shift}
                                 + (ovf ? 11'sd1 : 11'sd0);
     // clamp the exponent to the 10-bit signed range so later math cannot wrap
     logic signed [10:0] exp_final;
@@ -269,11 +295,11 @@ module float_mac (
 
     // special cases of the full a*b + c expression
     // NaN: any NaN operand, or inf - inf with opposite signs
-    wire base_nan  = prod_nan | c_nan | (prod_inf & c_inf & (prod_sign != c_sign));
+    wire base_nan  = q_prod_nan | q_c_nan | (q_prod_inf & q_c_inf & (q_prod_sign != q_c_sign));
     // inf: either term is inf and it is not a NaN case
-    wire base_inf  = (prod_inf | c_inf) & ~base_nan;
+    wire base_inf  = (q_prod_inf | q_c_inf) & ~base_nan;
     // zero: both terms are zero
-    wire base_zero = (prod_zero & c_eff_zero) & ~base_nan & ~base_inf;
+    wire base_zero = (q_prod_zero & q_c_eff_zero) & ~base_nan & ~base_inf;
     // exact cancellation of two nonzero terms also yields zero
     wire align_zero = ~base_nan & ~base_inf & ~base_zero & sum_is_zero;
     wire sum_nan  = base_nan;
@@ -288,15 +314,24 @@ module float_mac (
         // defaults (also used for NaN and zero, encoded from the flags later)
         sum_sign = 1'b0; sum_exp = 11'sd0; sum_mant = 8'd0;
         if (base_nan) begin end                                // NaN payload at encode
-        else if (base_inf) sum_sign = prod_inf ? prod_sign : c_sign;  // inf sign
+        else if (base_inf) sum_sign = q_prod_inf ? q_prod_sign : q_c_sign;  // inf sign
         else if (base_zero | align_zero) begin end             // zero: keep defaults
-        else if (prod_zero) begin                             // product vanished: result = c
-            sum_sign = c_sign; sum_exp = c_exp; sum_mant = c_mant;
-        end else if (c_eff_zero) begin                         // addend vanished: result = product
-            sum_sign = prod_sign; sum_exp = prod_exp; sum_mant = prod_mant;
+        else if (q_prod_zero) begin                           // product vanished: result = c
+            sum_sign = q_c_sign; sum_exp = q_c_exp; sum_mant = q_c_mant;
+        end else if (q_c_eff_zero) begin                       // addend vanished: result = product
+            sum_sign = q_prod_sign; sum_exp = q_prod_exp; sum_mant = q_prod_mant;
         end else begin                                        // general: normalized sum
             sum_sign = sum_sign_raw; sum_exp = exp_final; sum_mant = sum_mant_norm;
         end
+    end
+
+    // ---- pipeline stage 3: register the normalized result before encoding --
+    logic        q_sum_sign, q_sum_nan, q_sum_inf, q_sum_zero;
+    logic signed [10:0] q_sum_exp;
+    logic [7:0]  q_sum_mant;
+    always_ff @(posedge clk) begin
+        q_sum_sign <= sum_sign; q_sum_exp  <= sum_exp;  q_sum_mant <= sum_mant;
+        q_sum_nan  <= sum_nan;  q_sum_inf  <= sum_inf;  q_sum_zero <= sum_zero;
     end
 
     // shift the left-aligned 7-bit fraction right to fit mant_w bits
@@ -304,7 +339,7 @@ module float_mac (
     // round-half-up bias for the discarded low bits (0 when nothing is dropped)
     wire [8:0] round_bias = (enc_shift > 4'd0) ? (9'd1 << (enc_shift - 4'd1)) : 9'd0;
     // 9-bit sum so the rounding carry is preserved
-    wire [8:0] rounded_enc  = {1'b0, sum_mant} + round_bias;
+    wire [8:0] rounded_enc  = {1'b0, q_sum_mant} + round_bias;
     // truncate to the target mantissa width (implicit 1 now at bit mant_w)
     wire [8:0] shifted  = rounded_enc >> enc_shift;
     // rounding carried above the implicit-one bit => significand reached 2.0
@@ -313,7 +348,7 @@ module float_mac (
     wire [7:0] mant_field = shifted[7:0] & mant_max;
 
     // stored (biased) exponent, +1 if rounding overflowed the significand
-    wire signed [10:0] biased_exp = sum_exp + {3'b0, bias} + (enc_ovf ? 11'sd1 : 11'sd0);
+    wire signed [10:0] biased_exp = q_sum_exp + {3'b0, bias} + (enc_ovf ? 11'sd1 : 11'sd0);
     // exponent overflow: all-ones is reserved when inf is supported, otherwise
     // it is a legal exponent and only values above exp_max overflow
     wire exp_ovf = has_inf ? (biased_exp >= $signed({3'b0, exp_max}))
@@ -324,32 +359,32 @@ module float_mac (
     logic [15:0] encoded;
     always_comb begin
         encoded = 16'd0;                       // default: +0
-        if (sum_nan) begin
+        if (q_sum_nan) begin
             // canonical NaN: all-ones exponent and mantissa, sign 0
             encoded = ({8'd0, exp_max} << mant_w) | {8'd0, mant_max};
             encoded[exp_w + mant_w] = 1'b0;
-        end else if (sum_zero) begin
+        end else if (q_sum_zero) begin
             encoded = 16'd0;                   // signed zero collapses to +0
-        end else if (sum_inf || exp_ovf) begin
+        end else if (q_sum_inf || exp_ovf) begin
             if (has_inf) begin
                 // infinity: all-ones exponent, zero mantissa
                 encoded = {8'd0, exp_max} << mant_w;
-                encoded[exp_w + mant_w] = sum_sign;
+                encoded[exp_w + mant_w] = q_sum_sign;
             end else begin
                 // no inf support: saturate to the largest finite value
                 encoded = ({8'd0, exp_max} << mant_w) | {8'd0, (mant_max - 8'd1)};
-                encoded[exp_w + mant_w] = sum_sign;
+                encoded[exp_w + mant_w] = q_sum_sign;
             end
         end else if (exp_unf) begin
             encoded = 16'd0;                   // underflow: flush to zero
         end else if (!has_inf && biased_exp == $signed({3'b0, exp_max}) && mant_field == mant_max) begin
             // would collide with the NaN pattern: clamp to the max finite value
             encoded = ({8'd0, exp_max} << mant_w) | {8'd0, (mant_max - 8'd1)};
-            encoded[exp_w + mant_w] = sum_sign;
+            encoded[exp_w + mant_w] = q_sum_sign;
         end else begin
             // ordinary encoding: exponent field, mantissa field, then sign
             encoded = ({8'd0, biased_exp[7:0]} << mant_w) | {8'd0, mant_field};
-            encoded[exp_w + mant_w] = sum_sign;
+            encoded[exp_w + mant_w] = q_sum_sign;
         end
     end
 

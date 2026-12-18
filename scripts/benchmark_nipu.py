@@ -227,8 +227,10 @@ def decode(v, e, m, has_inf):
     sign = (v >> (e + m)) & 1
     ef = (v >> m) & exp_max
     mf = v & mant_max
-    if ef == exp_max:
-        val = math.inf if (has_inf and mf == 0) else math.nan
+    if ef == exp_max and has_inf:
+        val = math.inf if mf == 0 else math.nan
+    elif ef == exp_max and mf == mant_max:
+        val = math.nan                    # all-ones mantissa is NaN
     elif ef == 0:
         val = (mf / (1 << m)) * 2.0 ** (1 - bias) if mf else 0.0
     else:

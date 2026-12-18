@@ -49,7 +49,7 @@ defparam rpll_inst.ODIV_SEL = 2;
 
 // clkoutd @ 1/8 * clkout  (49.8 MHz logic clock: worst path after pipelining
 // is ~12.6 ns, so 20 ns closes with margin; UART baud is generated from CLK_FREQ)
-defparam rpll_inst.DYN_SDIV_SEL = 64;
+defparam rpll_inst.DYN_SDIV_SEL = 16;
 
 defparam rpll_inst.FCLKIN = "27";
 defparam rpll_inst.DYN_IDIV_SEL = "false";
