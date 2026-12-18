@@ -116,12 +116,14 @@ module nipu_top (
     logic [3:0] dma_state; logic [2:0] net_state;             // probes: DMA / network FSM states
     logic [5:0] dma_idx; logic dma_cap;                       // probes: DMA word index / capture strobe
     logic dma_abort;                                          // DMA abandoned a stuck job
+    logic dma_rd_ok;                                          // the DMA's last read really reached the controller
+    wire  dma_data_ready = ddr3_data_ready && dma_rd_ok;       // so it never consumes the engine's data
     wire  net_rst_n = sys_rst_n && !dma_abort;                 // reset the network with the DMA
 
     dma u_dma (                                          // moves operands/results between memory and MACs
         .clk_100m(clk_100m), .sys_rst_n(sys_rst_n), .start(dma_start), .src_addr(dma_src_addr), .done(dma_done),
         .ddr3_wr(dma_wr), .ddr3_rd(dma_rd), .ddr3_addr(dma_addr), .ddr3_din(dma_din), // memory side
-        .ddr3_dout(ddr3_dout), .ddr3_data_ready(ddr3_data_ready), .ddr3_busy(mem_busy),
+        .ddr3_dout(ddr3_dout), .ddr3_data_ready(dma_data_ready), .ddr3_busy(mem_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata), // MAC side
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done),
         .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .dbg_idx(dma_idx), .dbg_cap(dma_cap), .job_abort(dma_abort)
@@ -219,6 +221,15 @@ module nipu_top (
 
     wire uart_read_active = (rstate != R_IDLE); // read engine owns the memory port while active
     assign mem_busy = ddr3_busy || uart_read_active; // the DMA must not touch the port meanwhile
+
+    // Track whether the DMA's most recent read command was actually issued
+    // (it is masked while the read engine owns the mux). Only then may the
+    // DMA consume data_ready - otherwise it would capture the engine's data.
+    always_ff @(posedge clk_100m or negedge sys_rst_n) begin
+        if (!sys_rst_n)          dma_rd_ok <= 1'b0;
+        else if (dma_rd)         dma_rd_ok <= !uart_read_active;
+        else if (dma_data_ready) dma_rd_ok <= 1'b0;
+    end
     assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr);          // writes from UART or DMA
     assign ddr3_rd = uart_read_active ? rd_pulse : dma_rd;                  // reads from engine or DMA
     assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr); // port address mux

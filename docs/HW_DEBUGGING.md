@@ -149,3 +149,13 @@ data for the same address* and retries until it gives up. That means the
 memory port still hands the DMA foreign data during part of a job; the
 remaining fix is real arbitration (or a command queue) between the host
 read engine and the DMA, not another host-side workaround.
+
+Update: the ~320 capture entries per failing run turn out to be 5 host
+attempts x 64 reads (each word read twice, agreeing) - so the DMA reads are
+clean and every attempt completes, yet C never changes. The decisive
+symptom: the host verifies BSRAM[0] = new operand, but the DMA's read of the
+same address (probe rb0) returns the *previous* operand (e.g. host reads
+0xFFFF, DMA reads 0x0001). Two readers of one address see different data.
+That points at the memory-port mux/arbitration or dout capture, not at the
+MAC. Needs a logic analyzer on ddr3_addr/rd/dout, or an on-chip address+data
+comparator, to go further.
