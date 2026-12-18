@@ -133,6 +133,7 @@ module nipu_top (
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
     logic [15:0] cfg_reg;
+    logic cfg_stable;   // 1: the mode persists (stabilised); 0: one-shot (unstabilised)
     // Both MAC paths are built; cfg[0] selects int vs float at runtime.
     // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
     // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
@@ -160,9 +161,14 @@ module nipu_top (
         if (!sys_rst_n) begin 
             state <= IDLE; dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; // clear all command strobes
             cfg_reg <= 16'h0018;   // INT12 default
+            cfg_stable <= 1'b0;    // unstabilised by default
             rx_gap <= 0;
         end else begin
             dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; cmd_clear <= 0;      // strobes default low each cycle
+            // unstabilised mode: the precision selection applies to one run
+            // only, then reverts to the power-on default (the binary-read bit
+            // 14 is a link setting, not a compute mode, so it is kept)
+            if (dma_done && !cfg_stable) cfg_reg <= {1'b0, cfg_reg[14], 14'h0018};
             // Inter-byte timeout: if the host cuts a packet short (e.g. closes
             // the port mid-packet) the parser would stay out of phase forever,
             // because every packet is 7 bytes (7 = 0 mod 7 never resyncs).
@@ -199,10 +205,10 @@ module nipu_top (
                                 stream_addr <= clean_addr;
                                 state <= STREAM_CNT0;
                             end else begin
-                                cfg_reg <= pkt_data;
-                                // explicit CLEAR command: magic payload resets the
-                                // DMA and the MAC array state (host-controlled)
-                                if (pkt_data == 16'hC1EA) cmd_clear <= 1;
+                                if (pkt_data == 16'hC1EA)      cmd_clear  <= 1;  // explicit CLEAR
+                                else if (pkt_data == 16'hA5A5) cfg_stable <= 1'b1; // stabilised mode
+                                else if (pkt_data == 16'h5A5A) cfg_stable <= 1'b0; // unstabilised mode
+                                else cfg_reg <= pkt_data;
                                 state <= IDLE;
                             end
                         end

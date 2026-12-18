@@ -40,6 +40,7 @@ class Nipu:
         time.sleep(4)
         self.ser.reset_input_buffer()
         self.recovered = False
+        self.stable = False               # precision mode persists? (see set_mode)
         if len(self.read_block(0)) < 32:  # warm-up also proves the board answers
             raise SystemExit("board not responding over UART - power cycle it?")
         self.ser.reset_input_buffer()
@@ -127,6 +128,16 @@ class Nipu:
             return []
         return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
 
+    def set_mode(self, cfg, stable=True):
+        """Select the precision mode behaviour.
+
+        stable=True  (stabilised): cfg persists until changed or power-off.
+        stable=False (unstabilised): cfg applies to one run, then reverts.
+        """
+        self.config(cfg | 0x4000)          # include binary read mode
+        self.pkt(OP_CONFIG, 0xA5A5 if stable else 0x5A5A)
+        self.stable = stable
+
     def load_tiles(self, tiles):
         """Load operand tiles into near-network memory, one bulk packet each.
 
@@ -139,7 +150,8 @@ class Nipu:
 
     def run_tile(self, t, cfg=0x0000):
         """Run tile t (already loaded) and return its 32-word C block."""
-        self.config(cfg | 0x4000)          # bit 14: read results as raw binary
+        if not self.stable:
+            self.config(cfg | 0x4000)      # bit 14: read results as raw binary
         self.start(t * 64)
         time.sleep(0.01)
         return self.read_block_bin(t * 64 + 32)
@@ -151,7 +163,8 @@ class Nipu:
         wants. It is the host's job to clear state and to send operands only
         while the memory port is free; the hardware does what it is told.
         """
-        self.config(cfg | 0x4000)          # bit 14: read results as raw binary
+        if not self.stable:
+            self.config(cfg | 0x4000)      # bit 14: read results as raw binary
         self.write_bulk(0, [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)])
         self.start()
         time.sleep(0.01)
