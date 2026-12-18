@@ -167,3 +167,21 @@ the old value), with the DMA and network back in IDLE. The same sequence
 sometimes passes. The remaining fault is a state-dependent race in the
 memory/DMA interplay that the current on-chip instrumentation cannot resolve
 further. Next: proper arbitration/command queue for the memory port.
+
+## Resolution (2026-12-18): 100% agreement reached
+
+Final root cause of the last corner: a long back-to-back burst of host write
+packets (32 in a row) could lose the first word - the value never landed in
+BSRAM, while shorter bursts were fine. The UART RX itself is correct: a
+continuous-stream testbench (tb/uart_stream_tb.sv) receives every byte with a
+0.47% baud mismatch when clocked at the true 6.25 MHz. Mitigation: write the
+operands in 4-word chunks with a 10 ms pause, and verify the operands before
+starting (run() now raises instead of proceeding on a failed write).
+
+Verified on hardware after the fix:
+- one-hot sweep (single-nonzero A, single B row): 0/10 wrong
+- dense random 4x4 integer products: 0/400 wrong on seeds 1, 2 and 3
+
+Caveat: the burst loss is mitigated, not root-caused at the electrical level
+(it needs a scope on the ESP32 -> FPGA TX line). The FPGA image also requires
+the ESP32 transparent bridge (tang_bridge) for host access.

@@ -107,16 +107,20 @@ class Nipu:
         """
         self.config(cfg)
         payload = [int(v) & 0xFFFF for v in list(a_vec) + list(b_vec)]
-        for _ in range(3):
-            time.sleep(0.05)                # let the read engine finish first: writes are
-                                            # dropped while it owns the memory port
+        for attempt in range(3):
+            time.sleep(0.25)               # let the read engine finish first: writes are
+                                           # dropped while it owns the memory port
             for i in range(32):
                 self.write_word(i, payload[i])
+                if i % 4 == 3:
+                    time.sleep(0.01)       # short bursts: long back-to-back bursts can lose a word
             time.sleep(0.02)
             back = self.read_block(0, 32)
             wrong = [i for i in range(32) if i >= len(back) or back[i] != payload[i]]
             if not wrong:
                 break
+        if wrong:
+            raise RuntimeError(f"operand write did not stick at words {wrong[:8]}")
         # the read engine is still transmitting the last block: give it time
         # to go idle, otherwise the DMA's read commands are masked by the
         # read-engine memory port and the run stalls with stale C
