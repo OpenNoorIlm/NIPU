@@ -239,3 +239,17 @@ Hardware results after both fixes:
 - one-hot sweep: 0/10 wrong
 - dense random suites, seeds 1-5: 0 wrong elements (384-400 per seed),
   3 lost runs out of 125 - detected and raised, never silently wrong.
+
+## MAC beat bisect (continued)
+
+At 24.89 MHz, after the correctness fixes:
+
+| beat period | enable | result |
+|---|---|---|
+| 5.14 us | /128 | exact |
+| 2.56 us | /64  | exact (sweep 0/10, seeds 1-5: 0 wrong elements) |
+| 2.23 us | /56  | exact (sweep 0/10, seed 1: 0/384 wrong, 1 lost) |
+| 1.93 us | /48  | operand load does not verify |
+| 1.29 us | /32  | operand load does not verify |
+
+The reliable cliff sits between /56 and /48 at this clock.
