@@ -28,7 +28,9 @@ module sbm_chip #(
     output logic        ready,
     output logic [15:0] stat_issues,
     output logic [15:0] stat_activates,
-    output logic [15:0] stat_refreshes
+    output logic [15:0] stat_refreshes,
+    output logic [15:0] stat_hits,
+    output logic [15:0] stat_misses
 );
     localparam int BANK_BITS = BANK_LOG;
 
@@ -55,7 +57,8 @@ module sbm_chip #(
         .req_valid(req_valid), .req_bank(bank), .req_row(row16), .req_write(req_write),
         .can_serve(can_serve),
         .issue_activate(issue_activate), .issue_valid(issue_valid),
-        .issue_write(issue_write), .ready(ready));
+        .issue_write(issue_write), .ready(ready),
+        .stat_hits(stat_hits), .stat_misses(stat_misses));
 
     // ---- counters ----
     always_ff @(posedge clk or negedge rst_n) begin

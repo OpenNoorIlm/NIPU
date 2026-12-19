@@ -26,7 +26,9 @@ module sbm_sched #(
     output logic                issue_activate,
     output logic                issue_valid,
     output logic                issue_write,
-    output logic                ready
+    output logic                ready,
+    output logic [15:0]         stat_hits,
+    output logic [15:0]         stat_misses
 );
     typedef enum logic [1:0] {IDLE, ACT, ISSUE} st_t;
     st_t state;
@@ -48,6 +50,7 @@ module sbm_sched #(
                 open_row[i]   <= '0;
             end
             state <= IDLE; b_q <= '0; r_q <= '0; w_q <= 0; serving <= 0;
+            stat_hits <= 0; stat_misses <= 0;
             issue_activate <= 0; issue_valid <= 0; issue_write <= 0; ready <= 0;
         end else begin
             issue_activate <= 0; issue_valid <= 0; issue_write <= 0; ready <= 0;
@@ -57,8 +60,10 @@ module sbm_sched #(
                     serving <= 1'b1;
                     if (hit) begin
                         issue_valid <= 1; issue_write <= req_write; ready <= 1;
+                        stat_hits <= stat_hits + 16'd1;
                     end else begin
                         issue_activate <= 1;
+                        stat_misses <= stat_misses + 16'd1;
                         b_q <= req_bank; r_q <= req_row; w_q <= req_write;
                         state <= ACT;
                     end

@@ -6,7 +6,7 @@ module sbm_chip_tb;
     logic clk = 0, rst_n = 0, req_valid = 0, req_write = 0;
     logic [63:0] req_addr = 0;
     logic issue_activate, issue_valid, issue_write, ready;
-    logic [15:0] stat_issues, stat_activates, stat_refreshes;
+    logic [15:0] stat_issues, stat_activates, stat_refreshes, stat_hits, stat_misses;
 
     sbm_chip #(.TREFI(1000), .TRFC(20)) dut (.*);
     always #5 clk = ~clk;
@@ -24,13 +24,15 @@ module sbm_chip_tb;
     initial begin
         repeat (3) @(posedge clk); rst_n = 1; @(posedge clk);
         for (int i = 0; i < 16; i++) req(i);
+        for (int i = 0; i < 16; i++) req(i);       // repeat: same rows -> hits
         @(posedge clk); #1;
-        if (stat_issues !== 16) begin $display("FAIL: %0d issues (want 16)", stat_issues); errors++; end
+        if (stat_issues !== 32) begin $display("FAIL: %0d issues (want 32)", stat_issues); errors++; end
+        if (stat_hits !== 30 || stat_misses !== 2) begin $display("FAIL: hits=%0d misses=%0d (want 30/2)", stat_hits, stat_misses); errors++; end
         // bursts 0..7 touch 8 channels x bank 0; the next 8 hit bank 1 rows -> activates
         if (stat_activates > 16) begin $display("FAIL: too many activates %0d", stat_activates); errors++; end
         if (errors == 0)
-            $display("PASS: 16 requests served, issues=%0d activates=%0d refreshes=%0d",
-                     stat_issues, stat_activates, stat_refreshes);
+            $display("PASS: 32 requests, issues=%0d hits=%0d activates=%0d refreshes=%0d",
+                     stat_issues, stat_hits, stat_activates, stat_refreshes);
         else $display("FAILED");
         $finish;
     end
