@@ -294,3 +294,10 @@ put NIPU in GMAC range. /1 needs the remaining path shaved below 40 ns.
   56% logic for one float-capable network); the hierarchy already supports
   NG/NCH/NW > 1. Compressor pipelining was analysed and rejected (halves
   throughput).
+
+## Clock raised (2026-12-19)
+
+Logic clock 24.89 -> 33.19 MHz (PLL /12), MAC beat /2 kept (60 ns per beat).
+Timing report: Fmax 36.8 MHz. Hardware: one-hot sweep 0/10, dense seed 1:
+0/368 wrong, 2 lost runs. One network is now ~265 MMAC/s peak
+(16 lanes x 16.6 MHz beats). Next clock step would exceed Fmax.
