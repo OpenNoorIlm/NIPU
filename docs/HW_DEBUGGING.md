@@ -227,3 +227,15 @@ payloads still fail on hardware, so the phase was not the cause. The failing
 set tracks transition-heavy bytes next to 0xFF (FF FF, 7F FF, 12 FF, FF 12
 fail; FF 00, FF FE pass). A text-mode readback test was inconclusive because
 the first host write after a read is still dropped by the parser.
+
+## Resolved: first word of a bulk stream + stable readback (2026-12-19)
+
+- The first data word of a bulk stream can be lost for some byte patterns
+  (e.g. 0xFFFF, 0x7FFF, 0x12FF, 0xFF12; 0xFFFE is fine). Fix: after the bulk
+  stream the host re-sends word 0 as a normal packet.
+- The verify readback is accepted only when two reads agree.
+
+Hardware results after both fixes:
+- one-hot sweep: 0/10 wrong
+- dense random suites, seeds 1-5: 0 wrong elements (384-400 per seed),
+  3 lost runs out of 125 - detected and raised, never silently wrong.

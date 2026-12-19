@@ -172,8 +172,16 @@ class Nipu:
                 self.write_bulk(base, [w ^ 0xFFFF for w in words])
                 time.sleep(0.01)
             self.write_bulk(base, words)
+            # the first data word of a stream can be lost for some byte
+            # patterns (e.g. 0xFFFF): re-send it as a normal packet
+            self.write_word(base, words[0])
             time.sleep(0.01)
             back = self.read_block_bin(base, n)
+            for _ in range(3):                # accept only a stable readback
+                b2 = self.read_block_bin(base, n)
+                if b2 == back:
+                    break
+                back = b2
             if back[:len(words)] == words:
                 return True
             # a corrupted stream can leave the parser mid-packet: force it
