@@ -310,3 +310,8 @@ pair 0 is idle (no deadlock); data_ready is qualified per DMA by an ownership
 flag. Two float-capable networks do not fit (21,613 LUTs > 20,736), so
 network 1 is integer-only while network 0 keeps the float path. This doubles
 the integer lane count, which is the multiplier toward GMAC territory.
+
+Decision on parallelism: specialize the networks instead of every MAC
+carrying both datapaths - network 0 integer-only, network 1 float-only.
+Each MAC then holds one datapath, which is what makes two networks fit.
+Bit-serial was rejected (16x slower per lane).
