@@ -37,3 +37,21 @@ so the architecture, protocol and cache policy are verified before silicon.
 
 Fabricating a custom DRAM die - SBM uses standard stacked DRAM parts and a
 custom controller/interface.
+
+## Design direction
+
+The chip SBM is the real design: a fully parameterised, scalable memory
+subsystem (like NIPU itself), with control at the level of banks, channels
+and refresh scheduling rather than a fixed DRAM controller's idea of them.
+That control is what allows the speed to be cranked well beyond the FPGA
+prototype (which is limited by the Tang's 1.6 GB/s DDR3 and its 98%-full
+logic budget).
+
+Shared architecture with the prototype (`../NIPUChip/SBM`):
+- command queue + tile table (host-issued jobs, no hidden retries)
+- tile cache in front of the native memory
+- lane model: throughput accounted as lanes x lane rate
+- binary, checksummed bulk transfers
+
+The chip version scales LANES, LANE_BPS and the bank/channel interleave
+parameters; the prototype proves the protocol and policy on real hardware.
