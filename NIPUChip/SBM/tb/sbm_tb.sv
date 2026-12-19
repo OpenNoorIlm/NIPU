@@ -8,6 +8,7 @@ module sbm_tb;
     logic [15:0] cfg_out;
     logic [7:0] status;
     logic [15:0] stat_jobs; logic [31:0] stat_cycles, stat_words;
+    logic [15:0] cache_hits, cache_misses;
 
     sbm_ctrl dut (.*);
     always #5 clk = ~clk;
@@ -26,6 +27,9 @@ module sbm_tb;
         else $display("PASS: dma started at %h", dma_src);
         @(posedge clk); dma_done = 1; @(posedge clk); dma_done = 0; @(posedge clk); #1;
         $display("busy after done = %b (want 0), jobs=%d words=%d cycles=%d", busy, stat_jobs, stat_words, stat_cycles);
+        wr(4'd4, 16'h0000);          // RUN_TILE tile 0 again -> cache hit
+        @(posedge clk); dma_done = 1; @(posedge clk); dma_done = 0; @(posedge clk); #1;
+        $display("cache hits=%0d misses=%0d (want 1 and 1)", cache_hits, cache_misses);
         $finish;
     end
 endmodule

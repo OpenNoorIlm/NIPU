@@ -32,7 +32,10 @@ module sbm_ctrl (
     // took, so the host can compute achieved words/s (x 2 bytes = GB/s)
     output logic [15:0] stat_jobs,
     output logic [31:0] stat_cycles,
-    output logic [31:0] stat_words
+    output logic [31:0] stat_words,
+    // tile cache (near-network operand memory): LRU over 4 slots
+    output logic [15:0] cache_hits,
+    output logic [15:0] cache_misses
 );
     // ---- tile table: 4 entries, 16-bit operand base ----
     logic [15:0] tile_base [0:3];
@@ -46,8 +49,24 @@ module sbm_ctrl (
     typedef enum logic [1:0] {IDLE, RUN, CLEAR_ST} state_t;
     state_t state;
 
+    // tile cache state
+    logic [1:0] cache_tag [0:3];
+    logic       cache_valid [0:3];
+    logic [1:0] cache_lru [0:3];
+    logic       hit;
+    logic [1:0] hit_slot, victim;
+
     wire push = cmd_we && (cmd_addr == 4'd4) && (count < 3'd4);
     wire pop  = (state == IDLE) && (count != 0);
+
+    // cache lookup over the command at the head of the queue
+    always_comb begin
+        hit = 0; hit_slot = 0; victim = 0;
+        for (int i = 0; i < 4; i++) begin
+            if (cache_valid[i] && cache_tag[i] == fifo[0][3:2]) begin hit = 1; hit_slot = i[1:0]; end
+            if (!cache_valid[i] || cache_lru[i] < cache_lru[victim]) victim = i[1:0];
+        end
+    end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -55,6 +74,8 @@ module sbm_ctrl (
             count <= 0; state <= IDLE;
             dma_start <= 0; dma_src <= 0; clear_out <= 0; cfg_out <= 0; busy <= 0;
             stat_jobs <= 0; stat_cycles <= 0; stat_words <= 0;
+            cache_hits <= 0; cache_misses <= 0;
+            for (int i = 0; i < 4; i++) begin cache_valid[i] <= 0; cache_tag[i] <= 0; cache_lru[i] <= 0; end
         end else begin
             dma_start <= 0; clear_out <= 0;
 
@@ -76,6 +97,17 @@ module sbm_ctrl (
                         count <= count - 3'd1;
                         if (fifo[0][1:0] == 2'b00) begin
                             // RUN_TILE
+                            // cache lookup: hit keeps the tile resident,
+                            // miss allocates the LRU slot
+                            if (hit) begin
+                                cache_hits   <= cache_hits + 16'd1;
+                                cache_lru[hit_slot] <= cache_lru[hit_slot] + 2'd1;
+                            end else begin
+                                cache_misses <= cache_misses + 16'd1;
+                                cache_valid[victim] <= 1'b1;
+                                cache_tag[victim]   <= fifo[0][3:2];
+                                cache_lru[victim]   <= 2'd3;
+                            end
                             dma_src   <= {11'b0, tile_base[fifo[0][3:2]]};
                             dma_start <= 1;
                             busy      <= 1;
@@ -96,6 +128,7 @@ module sbm_ctrl (
                 CLEAR_ST: begin busy <= 0; state <= IDLE; end
                 default:  state <= IDLE;
             endcase
+
 
             if (cmd_we && cmd_addr == 4'd7)
                 status <= {busy, count, 4'b0};
