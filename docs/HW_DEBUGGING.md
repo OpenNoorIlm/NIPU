@@ -262,3 +262,21 @@ wrong, 1 lost run. Cliff is between /50 and /48 (last two steps left).
 
 /50 full suite (seeds 1-5): 0 wrong elements out of 1952, 3 lost runs
 (all detected and raised, none silently wrong).
+
+Re-test with the current host stack: /48, /32 are exact (earlier /48 fail
+was the old verify code). /1 (full rate at 24.89 MHz) fails hard - sweep
+10/10, seed 1: 376/384 wrong - so the datapath cannot run one beat per
+cycle. Bisect continues between /32 and /1.
+
+Final MAC beat bisect at 24.89 MHz (current host stack):
+
+| beat period | enable | result |
+|---|---|---|
+| 320 ns | /8  | exact |
+| 160 ns | /4  | exact |
+|  80 ns | /2  | exact (sweep 0/10, seed 1: 0/384 wrong, 1 lost) |
+|  40 ns | /1  | fails (sweep 10/10, seed 1: 376/384 wrong) |
+
+So the datapath needs between 40 and 80 ns per beat. At /2 the array is
+~200 MMAC/s peak (~113 MMAC/s sustained); several parallel networks would
+put NIPU in GMAC range. /1 needs the remaining path shaved below 40 ns.
