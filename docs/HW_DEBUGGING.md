@@ -301,3 +301,12 @@ Logic clock 24.89 -> 33.19 MHz (PLL /12), MAC beat /2 kept (60 ns per beat).
 Timing report: Fmax 36.8 MHz. Hardware: one-hot sweep 0/10, dense seed 1:
 0/368 wrong, 2 lost runs. One network is now ~265 MMAC/s peak
 (16 lanes x 16.6 MHz beats). Next clock step would exceed Fmax.
+
+## Parallel networks (in progress)
+
+Second network + DMA pair added to nipu_top, selected by CONFIG 0x4E00/0x4E01.
+Port arbitration: pair 0 has fixed priority; pair 1 uses the port only when
+pair 0 is idle (no deadlock); data_ready is qualified per DMA by an ownership
+flag. Two float-capable networks do not fit (21,613 LUTs > 20,736), so
+network 1 is integer-only while network 0 keeps the float path. This doubles
+the integer lane count, which is the multiplier toward GMAC territory.
