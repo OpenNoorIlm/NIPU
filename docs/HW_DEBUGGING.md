@@ -220,3 +220,10 @@ on hardware, but bulk operand streams whose first word is 0xFFFF (or
 Deterministic for a given payload. Candidate next probes: write 0xFFFF to a
 different word index, split the 0xFFFF word out of the stream, check the
 on-chip address+data capture for the failed word.
+
+Follow-up: RX stop-bit phase changed to half a bit (publish at mid-stop, return
+to IDLE immediately) - simulation still 32/32 clean, but the 0xFFFF-family
+payloads still fail on hardware, so the phase was not the cause. The failing
+set tracks transition-heavy bytes next to 0xFF (FF FF, 7F FF, 12 FF, FF 12
+fail; FF 00, FF FE pass). A text-mode readback test was inconclusive because
+the first host write after a read is still dropped by the parser.

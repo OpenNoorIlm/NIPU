@@ -68,8 +68,12 @@ module uart_rx #(
                     end
                 end
                 STOP: begin
-                    // spend one bit period on the stop bit, then output the byte
-                    if (clk_cnt == DIVISOR - 1) begin
+                    // spend only HALF a bit here: the stop bit was already
+                    // sampled by the last data-bit timing. Returning to IDLE at
+                    // the middle of the stop bit lets the next start edge be
+                    // detected at its true beginning (back-to-back frames stay
+                    // phase-aligned instead of drifting half a bit).
+                    if (clk_cnt == HALF - 1) begin
                         clk_cnt  <= 0;
                         rx_data  <= shift;     // publish assembled byte
                         rx_valid <= 1'b1;      // pulse for one cycle
