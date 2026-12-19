@@ -256,3 +256,6 @@ The reliable cliff sits between /56 and /48 at this clock.
 
 /52 at 24.89 MHz (2.07 us per beat): exact - sweep 0/10, seed 1: 0/384
 wrong, 1 lost run. Cliff is now between /52 and /48.
+
+/50 at 24.89 MHz (2.00 us per beat): exact - sweep 0/10, seed 1: 0/384
+wrong, 1 lost run. Cliff is between /50 and /48 (last two steps left).
