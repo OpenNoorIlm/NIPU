@@ -84,7 +84,8 @@ module nipu_top (
 
     bram_ctrl u_bram (                                   // BSRAM controller for the lower 32K words
         .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n), // clocks + reset
-        .rd(bram_rd), .wr(bram_wr), .refresh(1'b0), .addr(ddr3_addr),           // no refresh needed for SRAM
+        .rd(bram_rd), .wr(bram_wr), .refresh(1'b0), .ack(mem_ack),              // no refresh needed for SRAM
+        .addr(ddr3_addr),                                                      // shared word address
         .din(ddr3_din), .dout(bram_dout),
         .data_ready(bram_ready), .busy(bram_busy),
         .write_level_done(), .read_calib_done()           // calibration outputs unused for BSRAM
@@ -134,12 +135,13 @@ module nipu_top (
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
     logic [15:0] cfg_reg;
+    logic [127:0] act_param;   // activation table: 4 segments x {shift, offset}
     logic cfg_stable;   // 1: the mode persists (stabilised); 0: one-shot (unstabilised)
     // Both MAC paths are built; cfg[0] selects int vs float at runtime.
     // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
     // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
     network #(.USE_FLOAT(1'b1), .INT_EN(1'b1), .FLOAT_ROWS(1)) u_network ( // MAC array
-        .clk(clk_100m), .rst_n(net_rst_n), .cfg(cfg_reg),      // runtime precision select
+        .clk(clk_100m), .rst_n(net_rst_n), .cfg(cfg_reg), .act_param(act_param),      // runtime precision + activation select
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata), // operand load port
         .start(net_start), .c_mem(net_c_mem), .done(net_done), // compute handshake
         .dbg_a0(dbg_a0), .dbg_b0(dbg_b0), .dbg_c0(dbg_c0), .dbg_state(net_state)      // internal probes
@@ -162,14 +164,18 @@ module nipu_top (
         if (!sys_rst_n) begin 
             state <= IDLE; dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; // clear all command strobes
             cfg_reg <= 16'h0018;   // INT12 default
+            act_param <= 128'd0;   // activation table: all segments -> 0
             cfg_stable <= 1'b0;    // unstabilised by default
             rx_gap <= 0;
         end else begin
             dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; cmd_clear <= 0;      // strobes default low each cycle
-            // unstabilised mode: the precision selection applies to one run
-            // only, then reverts to the power-on default (the binary-read bit
-            // 14 is a link setting, not a compute mode, so it is kept)
-            if (dma_done && !cfg_stable) cfg_reg <= {1'b0, cfg_reg[14], 14'h0018};
+            // unstabilised mode: the precision selection and the activation
+            // table apply to one run only, then revert to the defaults
+            // (the binary-read bit 14 is a link setting and is kept)
+            if (dma_done && !cfg_stable) begin
+                cfg_reg   <= {1'b0, cfg_reg[14], 14'h0018};
+                act_param <= 128'd0;
+            end
             // Inter-byte timeout: if the host cuts a packet short (e.g. closes
             // the port mid-packet) the parser would stay out of phase forever,
             // because every packet is 7 bytes (7 = 0 mod 7 never resyncs).
@@ -209,6 +215,8 @@ module nipu_top (
                                 if (pkt_data == 16'hC1EA)      cmd_clear  <= 1;  // explicit CLEAR
                                 else if (pkt_data == 16'hA5A5) cfg_stable <= 1'b1; // stabilised mode
                                 else if (pkt_data == 16'h5A5A) cfg_stable <= 1'b0; // unstabilised mode
+                                else if (clean_addr[15:8] == 8'hAC)                // activation table entry
+                                    act_param[clean_addr[6:4]*16 +: 16] <= pkt_data;
                                 else cfg_reg <= pkt_data;
                                 state <= IDLE;
                             end
@@ -261,6 +269,8 @@ module nipu_top (
 
     wire uart_read_active = (rstate != R_IDLE); // read engine owns the memory port while active
     assign mem_busy = ddr3_busy || uart_read_active; // the DMA must not touch the port meanwhile
+    // ack for the BSRAM read handshake: whoever captures the data consumes it
+    wire mem_ack = dma_cap || (rstate == R_CAPTURE && cap_cnt == 6'd30);
 
     // Track whether the DMA's most recent read command was actually issued
     // (it is masked while the read engine owns the mux). Only then may the

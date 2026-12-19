@@ -199,6 +199,18 @@ class Nipu:
                 return True
         return False
 
+    def set_activation(self, segs):
+        """Load the on-chip activation table (4 segments x (shift, offset)).
+
+        The segment is the top 2 bits of the 16-bit value, out = (x >>> shift) + offset.
+        e.g. ReLU = [(0,0), (0,0), (15,0), (15,0)]  (negative segments -> ~0)
+        Any function - GELU, Swish, a custom XyLu - is just different contents.
+        Enable with cfg bit 15 (run(0x8000, ...)).
+        """
+        for i, (sh, off) in enumerate(segs):
+            self.pkt(OP_CONFIG | (0xAC00 | ((2 * i) << 4)), int(sh) & 0xF)
+            self.pkt(OP_CONFIG | (0xAC00 | ((2 * i + 1) << 4)), int(off) & 0xFFFF)
+
     def load_tiles(self, tiles):
         """Load operand tiles into near-network memory, one bulk packet each.
 

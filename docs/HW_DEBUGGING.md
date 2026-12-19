@@ -280,3 +280,17 @@ Final MAC beat bisect at 24.89 MHz (current host stack):
 So the datapath needs between 40 and 80 ns per beat. At /2 the array is
 ~200 MMAC/s peak (~113 MMAC/s sustained); several parallel networks would
 put NIPU in GMAC range. /1 needs the remaining path shaved below 40 ns.
+
+## State (2026-12-19, latest)
+
+- MAC beat: exact at /2 (80 ns) at 24.89 MHz -> ~200 MMAC/s peak per network;
+  /1 fails. Bisect documented above.
+- On-chip activation: piecewise-linear table (4 segments x shift+offset),
+  host-loaded via CONFIG sub-address 0xAC, applied at the C output, follows
+  the stabilised/unstabilised contract. Verified with a custom table;
+  ReLU = [(0,0),(0,0),(15,1),(15,1)].
+- Two precision modes: stabilised (persists) / unstabilised (reverts per run).
+- Route to GMAC: replicate 16-lane networks in parallel (resource report:
+  56% logic for one float-capable network); the hierarchy already supports
+  NG/NCH/NW > 1. Compressor pipelining was analysed and rejected (halves
+  throughput).

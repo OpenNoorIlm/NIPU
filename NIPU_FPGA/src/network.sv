@@ -32,7 +32,8 @@ module network #(
     parameter int FLOAT_ROWS = 4   // MAC rows built with the float path
 )(
     input  logic        clk, rst_n,          // 100 MHz clock, async active-low reset
-    input  logic [15:0] cfg,                 // [0] int/float sel, [4:1] int width, [8:5] exp width, [12:9] mant width, [13] has_inf
+    input  logic [15:0] cfg,                 // [0] int/float sel, [4:1] int width, [8:5] exp width, [12:9] mant width, [13] has_inf, [14] binary read, [15] activation
+    input  logic [127:0] act_param,          // activation table: 4 segments x {shift[3:0], offset[15:0]}
     input  logic        host_we, host_sel,   // host write strobe; host_sel selects A (0) or B (1) memory
     input  logic [3:0]  host_addr,           // 4-bit address into the 16-entry operand memories
     input  logic [15:0] host_wdata,          // 16-bit operand written by the host
@@ -143,7 +144,21 @@ module network #(
     genvar g;
     generate
         for (g = 0; g < 16; g++) begin : C_PACK
-            assign c_mem[g*32 +: 32] = c_reg[g];   // accumulator g -> bits [g*32 +: 32]
+            // on-chip activation (cfg[15]): one piecewise-linear path whose
+            // table the host loads - segment = top 2 bits of the value,
+            // out = (x >>> shift) + offset. ReLU, GELU, Swish, a custom XyLu...
+            // are all just different table contents (like the MAC's formats).
+            logic signed [15:0] ax;
+            logic [1:0]  aseg;
+            logic [3:0]  ash;
+            logic signed [15:0] aoff;
+            logic signed [16:0] ay;
+            assign ax   = $signed(c_reg[g][15:0]);
+            assign aseg = c_reg[g][15:14];
+            assign ash  = act_param[aseg*32 +: 4];
+            assign aoff = act_param[aseg*32 + 16 +: 16];
+            assign ay   = (ax >>> ash) + aoff;
+            assign c_mem[g*32 +: 32] = cfg[15] ? {{15{ay[15]}}, ay} : c_reg[g];
         end
     endgenerate
 
