@@ -41,12 +41,30 @@ class Nipu:
         self.ser.reset_input_buffer()
         self.recovered = False
         self.stable = False               # precision mode persists? (see set_mode)
+        self.trace_log = None             # list of (time, "TX"/"RX", bytes) when tracing
+
+    def _log(self, dirn, data):
+        if self.trace_log is not None:
+            self.trace_log.append((time.time(), dirn, bytes(data)))
+
+    def query_bridge(self):
+        """Ask the ESP32 bridge for its byte counters (A5 5A 01 query)."""
+        self.ser.write(bytes([0xA5, 0x5A, 0x01]))
+        time.sleep(0.05)
+        rsp = self.ser.read(12)
+        if len(rsp) == 12 and rsp[0] == 0xA5 and rsp[1] == 0x5A:
+            to_tang = int.from_bytes(rsp[3:7], "little")
+            from_tang = int.from_bytes(rsp[7:11], "little")
+            return {"host_to_tang": to_tang, "tang_to_host": from_tang}
+        return None
         if len(self.read_block(0)) < 32:  # warm-up also proves the board answers
             raise SystemExit("board not responding over UART - power cycle it?")
         self.ser.reset_input_buffer()
 
     def pkt(self, addr, data):
-        self.ser.write(bytes([0xAA]) + addr.to_bytes(4, "big") + data.to_bytes(2, "big"))
+        raw = bytes([0xAA]) + addr.to_bytes(4, "big") + data.to_bytes(2, "big")
+        self._log("TX", raw)
+        self.ser.write(raw)
 
     def write_word(self, addr, data):
         self.pkt(addr, data)
@@ -124,6 +142,7 @@ class Nipu:
             while len(data) < count * 2 and time.time() - t0 < timeout:
                 chunk = self.ser.read(count * 2 - len(data))
                 if chunk:
+                    self._log("RX", chunk)
                     data += chunk
             if len(data) >= count * 2:
                 return [(data[2 * i] << 8) | data[2 * i + 1] for i in range(count)]
