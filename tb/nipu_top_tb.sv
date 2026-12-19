@@ -76,6 +76,8 @@ module nipu_top_tb;
         $display("t=%0t: operands sent", $time);
         send_pkt(32'h0001_0000, 16'h0000);  // start
         $display("t=%0t: start sent", $time);
+        send_pkt(32'h0002_0020, 16'h0000);  // read the C block at word 32
+        $display("t=%0t: read requested", $time);
         recv_block(32);
         $display("t=%0t: block received", $time);
         for (int i = 0; i < 16; i++) begin
