@@ -185,3 +185,19 @@ Verified on hardware after the fix:
 Caveat: the burst loss is mitigated, not root-caused at the electrical level
 (it needs a scope on the ESP32 -> FPGA TX line). The FPGA image also requires
 the ESP32 transparent bridge (tang_bridge) for host access.
+
+## Clock bisect (2026-12-19)
+
+The control/UART logic runs fine at 24.89 MHz (4x the old clock); the MAC
+datapath sets the limit. Measured at 24.89 MHz by adjusting the MAC clock
+enable so the beat period is the only variable:
+
+| beat period | enable | result |
+|---|---|---|
+| 5.14 us | /128 | exact (sweep 0/10, random 0/400) |
+| 2.56 us | /64  | exact (sweep 0/10, random 0/400) |
+| 1.93 us | /48  | operand load does not verify |
+| 1.29 us | /32  | operand load does not verify |
+
+So the reliable operating point is 24.89 MHz with a /64 MAC enable: twice
+the array throughput of the old 6.22 MHz /32 configuration.

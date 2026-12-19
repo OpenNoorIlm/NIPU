@@ -82,18 +82,18 @@ module network #(
     // effective). The float MAC's combinational path (~72 ns, 64 levels) is
     // far too deep for 100 MHz, while all interfaces stay at 100 MHz.
     // Declared before the instances that consume it.
-    logic [4:0] div_cnt;    // free-running divider counter
+    logic [6:0] div_cnt;    // free-running divider counter
     logic       ce;        // 1-cycle enable, asserted when div_cnt == 31
     logic       start_seen; // sticky start request, consumed on the next ce edge
 
     // 6.2 MHz -> 0.2 MHz enable generator (ce is high 1 cycle out of 32).
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            div_cnt <= 5'd0;               // restart the divider
+            div_cnt <= 7'd0;               // restart the divider
             ce      <= 1'b0;               // no enable out of reset
         end else begin
-            div_cnt <= div_cnt + 5'd1;      // 5-bit add: wraps 31 -> 0 naturally
-            ce      <= (div_cnt == 5'd31);   // registered compare: one-cycle pulse
+            div_cnt <= div_cnt + 7'd1;      // 5-bit add: wraps 31 -> 0 naturally
+            ce      <= (div_cnt == 7'd63);   // registered compare: one-cycle pulse
         end
     end
 
