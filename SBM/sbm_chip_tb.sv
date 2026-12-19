@@ -5,6 +5,8 @@ module sbm_chip_tb;
     localparam int BURST_BYTES = 128;          // 32 words x 4 bytes
     logic clk = 0, rst_n = 0, req_valid = 0, req_write = 0;
     logic [63:0] req_addr = 0;
+    logic [15:0] req_wdata = 0, rdata;
+    logic rdata_valid, row_open_err;
     logic issue_activate, issue_valid, issue_write, ready;
     logic [15:0] stat_issues, stat_activates, stat_refreshes, stat_hits, stat_misses;
 

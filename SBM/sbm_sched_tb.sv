@@ -6,6 +6,7 @@ module sbm_sched_tb;
     logic [BANK_BITS-1:0] req_bank = 0;
     logic [ROW_BITS-1:0] req_row = 0;
     logic issue_activate, issue_valid, issue_write, ready;
+    logic [15:0] stat_hits, stat_misses;
 
     sbm_sched #(.NBANKS(NBANKS), .ROW_BITS(ROW_BITS)) dut (.*);
     always #5 clk = ~clk;
