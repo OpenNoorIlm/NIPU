@@ -315,3 +315,9 @@ Decision on parallelism: specialize the networks instead of every MAC
 carrying both datapaths - network 0 integer-only, network 1 float-only.
 Each MAC then holds one datapath, which is what makes two networks fit.
 Bit-serial was rejected (16x slower per lane).
+
+Two specialized networks verified on hardware (b656a3c): network 0 int
+(sweep 0/10), network 1 float (BF16 1.0 x 2.0 = 2.0), 13,595/20,736 logic.
+Aggregate array throughput is now ~530 MMAC/s peak (2 x 265), since the two
+arrays compute in parallel; end-to-end stays UART-bound because the host link
+is serial. Next: measure concurrent jobs on both arrays.
