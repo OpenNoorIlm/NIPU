@@ -120,6 +120,16 @@ module nipu_top (
     logic dma_abort;                                          // DMA abandoned a stuck job
     logic cmd_clear;                                          // explicit host CLEAR command
     logic dma_rd_ok;                                          // the DMA's last read really reached the controller
+    // second network/DMA pair (selected by CONFIG 0x4E01)
+    logic dma1_start, dma1_done, net1_we, net1_sel, net1_start, net1_done;
+    logic [3:0] net1_addr; logic [15:0] net1_wdata; logic [511:0] net1_c_mem;
+    logic [26:0] dma1_src_addr, dma1_addr; logic dma1_wr, dma1_rd; logic [15:0] dma1_din;
+    logic [3:0] dma1_state; logic [5:0] dma1_idx; logic dma1_cap, dma1_mis, dma1_abort, dma1_rd_ok;
+    logic [15:0] dma1_rb0;
+    wire  dma1_data_ready = ddr3_data_ready && dma1_rd_ok;
+    wire  net1_rst_n = sys_rst_n && !dma1_abort && !cmd_clear;
+    wire  dma1_rst_n = sys_rst_n && !cmd_clear;
+    wire  mem_busy1 = mem_busy || (dma_state != 4'd0);
     wire  dma_data_ready = ddr3_data_ready && dma_rd_ok;       // so it never consumes the engine's data
     wire  net_rst_n = sys_rst_n && !dma_abort && !cmd_clear;   // reset the network with the DMA
     wire  dma_rst_n = sys_rst_n && !cmd_clear;
@@ -133,14 +143,33 @@ module nipu_top (
         .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .dbg_idx(dma_idx), .dbg_cap(dma_cap), .dbg_mis(dma_mis), .job_abort(dma_abort)
     );
 
+    dma u_dma1 (
+        .clk_100m(clk_100m), .sys_rst_n(dma1_rst_n), .start(dma1_start), .src_addr(dma1_src_addr), .done(dma1_done),
+        .ddr3_wr(dma1_wr), .ddr3_rd(dma1_rd), .ddr3_addr(dma1_addr), .ddr3_din(dma1_din),
+        .ddr3_dout(ddr3_dout), .ddr3_data_ready(dma1_data_ready), .ddr3_busy(mem_busy1),
+        .net_we(net1_we), .net_sel(net1_sel), .net_addr(net1_addr), .net_wdata(net1_wdata),
+        .net_c_mem(net1_c_mem), .net_start(net1_start), .net_done(net1_done),
+        .dbg_rb0(dma1_rb0), .dbg_state(dma1_state), .dbg_idx(dma1_idx), .dbg_cap(dma1_cap), .dbg_mis(dma1_mis), .job_abort(dma1_abort)
+    );
+
+    // second MAC array: float-only (network 0 is integer-only), so each MAC
+    // carries a single datapath and both precisions are still available
+    network #(.USE_FLOAT(1'b1), .INT_EN(1'b0), .FLOAT_ROWS(4)) u_network1 (
+        .clk(clk_100m), .rst_n(net1_rst_n), .cfg(cfg_reg), .act_param(act_param),
+        .host_we(net1_we), .host_sel(net1_sel), .host_addr(net1_addr), .host_wdata(net1_wdata),
+        .start(net1_start), .c_mem(net1_c_mem), .done(net1_done),
+        .dbg_a0(), .dbg_b0(), .dbg_c0(), .dbg_state()
+    );
+
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
     logic [15:0] cfg_reg;
     logic [127:0] act_param;   // activation table: 4 segments x {shift, offset}
     logic cfg_stable;   // 1: the mode persists (stabilised); 0: one-shot (unstabilised)
+    logic target;       // 0: network/DMA pair 0 (int), 1: pair 1 (float)
     // Both MAC paths are built; cfg[0] selects int vs float at runtime.
     // Int-only build (IN1-IN16 sweep): USE_FLOAT(0), INT_EN(1)  -> fits GW2A-18C
     // Float build  (FP4-BF16 sweep)   : USE_FLOAT(1), INT_EN(0)
-    network #(.USE_FLOAT(1'b1), .INT_EN(1'b1), .FLOAT_ROWS(1)) u_network ( // MAC array
+    network #(.USE_FLOAT(1'b0), .INT_EN(1'b1), .FLOAT_ROWS(0)) u_network ( // MAC array
         .clk(clk_100m), .rst_n(net_rst_n), .cfg(cfg_reg), .act_param(act_param),      // runtime precision + activation select
         .host_we(net_we), .host_sel(net_sel), .host_addr(net_addr), .host_wdata(net_wdata), // operand load port
         .start(net_start), .c_mem(net_c_mem), .done(net_done), // compute handshake
@@ -166,9 +195,10 @@ module nipu_top (
             cfg_reg <= 16'h0018;   // INT12 default
             act_param <= 128'd0;   // activation table: all segments -> 0
             cfg_stable <= 1'b0;    // unstabilised by default
+            target <= 1'b0;
             rx_gap <= 0;
         end else begin
-            dma_start <= 0; uart_wr <= 0; read_req_flag <= 0; cmd_clear <= 0;      // strobes default low each cycle
+            dma_start <= 0; dma1_start <= 0; uart_wr <= 0; read_req_flag <= 0; cmd_clear <= 0;      // strobes default low each cycle
             // unstabilised mode: the precision selection and the activation
             // table apply to one run only, then revert to the defaults
             // (the binary-read bit 14 is a link setting and is kept)
@@ -202,7 +232,10 @@ module nipu_top (
                         OP_START: begin
                             // DMA may start once DDR3 is calibrated, or for a BSRAM-only
                             // source below the reserved top addresses.
-                            if (read_calib_done || (clean_addr[26:15] == 0 && clean_addr[14:0] < 15'd32737)) begin dma_src_addr <= clean_addr; dma_start <= 1; end
+                            if (read_calib_done || (clean_addr[26:15] == 0 && clean_addr[14:0] < 15'd32737)) begin
+                                if (target) begin dma1_src_addr <= clean_addr; dma1_start <= 1; end
+                                else        begin dma_src_addr  <= clean_addr; dma_start  <= 1; end
+                            end
                             state <= IDLE;   // never park in EXEC: drop unservable commands (host retries)
                         end
                         OP_CONFIG: begin
@@ -215,6 +248,8 @@ module nipu_top (
                                 if (pkt_data == 16'hC1EA)      cmd_clear  <= 1;  // explicit CLEAR
                                 else if (pkt_data == 16'hA5A5) cfg_stable <= 1'b1; // stabilised mode
                                 else if (pkt_data == 16'h5A5A) cfg_stable <= 1'b0; // unstabilised mode
+                                else if (pkt_data == 16'h4E00) target <= 1'b0;     // select int pair
+                                else if (pkt_data == 16'h4E01) target <= 1'b1;     // select float pair
                                 else if (clean_addr[15:8] == 8'hAC)                // activation table entry
                                     act_param[clean_addr[6:4]*16 +: 16] <= pkt_data;
                                 else cfg_reg <= pkt_data;
@@ -276,14 +311,19 @@ module nipu_top (
     // (it is masked while the read engine owns the mux). Only then may the
     // DMA consume data_ready - otherwise it would capture the engine's data.
     always_ff @(posedge clk_100m or negedge sys_rst_n) begin
-        if (!sys_rst_n)          dma_rd_ok <= 1'b0;
-        else if (dma_rd)         dma_rd_ok <= !uart_read_active;
-        else if (dma_data_ready) dma_rd_ok <= 1'b0;
+        if (!sys_rst_n)           dma_rd_ok  <= 1'b0;
+        else if (dma_rd)          dma_rd_ok  <= !uart_read_active;
+        else if (dma_data_ready)  dma_rd_ok  <= 1'b0;
     end
-    assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr);          // writes from UART or DMA
-    assign ddr3_rd = uart_read_active ? rd_pulse : dma_rd;                  // reads from engine or DMA
-    assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : (uart_wr ? uart_addr : dma_addr); // port address mux
-    assign ddr3_din = uart_wr ? uart_din : dma_din;                         // write data mux
+    always_ff @(posedge clk_100m or negedge sys_rst_n) begin
+        if (!sys_rst_n)           dma1_rd_ok <= 1'b0;
+        else if (dma1_rd)         dma1_rd_ok <= !uart_read_active && (dma_state == 4'd0);
+        else if (dma1_data_ready) dma1_rd_ok <= 1'b0;
+    end
+    assign ddr3_wr = uart_read_active ? 1'b0 : (uart_wr | dma_wr | dma1_wr); // writes from UART or a DMA
+    assign ddr3_rd = uart_read_active ? rd_pulse : (dma_rd | dma1_rd);       // reads from engine or a DMA
+    assign ddr3_addr = uart_read_active ? (read_addr + r_idx) : uart_wr ? uart_addr : (dma_rd || dma_wr) ? dma_addr : dma1_addr; // port address mux
+    assign ddr3_din = uart_wr ? uart_din : dma_wr ? dma_din : dma1_din;      // write data mux
 
     // Debug capture: records every change of the memory/DMA/read-engine
     // handshake into a 512-entry circular buffer, readable at 0x3C00..0x3DFF
