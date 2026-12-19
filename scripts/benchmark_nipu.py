@@ -199,6 +199,9 @@ class Nipu:
                 return True
         return False
 
+    # ready-made activation tables for set_activation()
+    RELU = [(0, 0), (0, 0), (15, 1), (15, 1)]      # negative -> (x>>15)+1 = 0
+
     def set_activation(self, segs):
         """Load the on-chip activation table (4 segments x (shift, offset)).
 
