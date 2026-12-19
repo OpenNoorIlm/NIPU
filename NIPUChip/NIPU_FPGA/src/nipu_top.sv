@@ -154,7 +154,7 @@ module nipu_top (
 
     // second MAC array: float-only (network 0 is integer-only), so each MAC
     // carries a single datapath and both precisions are still available
-    network #(.USE_FLOAT(1'b1), .INT_EN(1'b0), .FLOAT_ROWS(4)) u_network1 (
+    network #(.USE_FLOAT(1'b1), .INT_EN(1'b0), .FLOAT_ROWS(1)) u_network1 (
         .clk(clk_100m), .rst_n(net1_rst_n), .cfg(cfg_reg), .act_param(act_param),
         .host_we(net1_we), .host_sel(net1_sel), .host_addr(net1_addr), .host_wdata(net1_wdata),
         .start(net1_start), .c_mem(net1_c_mem), .done(net1_done),
@@ -330,8 +330,8 @@ module nipu_top (
     // (one 32-word block per read). Each entry is
     // {ddr3_rd, data_ready, mem_busy, dma_state[3:0], rstate[2:0]}.
     logic [9:0] cap_sample, cap_sample_q;
-    logic [9:0] cap_mem [0:511];
-    logic [8:0] cap_wr;
+    logic [9:0] cap_mem [0:127];
+    logic [6:0] cap_wr;
     assign cap_sample = {ddr3_rd, ddr3_data_ready, mem_busy, dma_state, rstate};
     always_ff @(posedge clk_100m) begin
         cap_sample_q <= cap_sample;
@@ -339,16 +339,16 @@ module nipu_top (
         // job's history and are not flushed by later debug reads
         if (cap_sample != cap_sample_q && dma_state != 4'd0) begin
             cap_mem[cap_wr] <= cap_sample;
-            cap_wr <= cap_wr + 9'd1;
+            cap_wr <= cap_wr + 7'd1;
         end
     end
     wire cap_read = (read_addr >= 27'h3C00) && (read_addr < 27'h3E00);
-    wire [8:0] cap_idx = read_addr[8:0] + {4'b0, r_idx[4:0]};
+    wire [7:0] cap_idx = {1'b0, read_addr[6:0]} + {3'b0, r_idx[4:0]};
     // Data capture: the memory address and the data the DMA captured for every
     // operand read. Read the data at 0x3A00..0x3BFF and the address at
     // 0x3800..0x39FF (write pointer in probe word 10).
-    logic [24:0] capd_mem [0:511];        // {ddr3_addr[8:0], ddr3_dout[15:0]}
-    logic [8:0] capd_wr;
+    logic [24:0] capd_mem [0:127];        // {ddr3_addr[8:0], ddr3_dout[15:0]}
+    logic [6:0] capd_wr;
     // Freeze the captures at the first read mismatch so the buffer ends at
     // the moment of the fault; a host CLEAR re-arms it.
     always_ff @(posedge clk_100m) begin
@@ -358,7 +358,7 @@ module nipu_top (
     always_ff @(posedge clk_100m) begin
         if (!cap_frozen && dma_cap) begin
             capd_mem[capd_wr] <= {ddr3_addr[8:0], ddr3_dout};
-            capd_wr <= capd_wr + 9'd1;
+            capd_wr <= capd_wr + 7'd1;
         end
     end
     wire capd_lo = (read_addr >= 27'h3A00) && (read_addr < 27'h3C00);
