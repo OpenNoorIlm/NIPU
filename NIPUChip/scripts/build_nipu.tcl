@@ -1,7 +1,7 @@
 # Gowin build for NIPU (int/float MAC config is set in nipu_top.sv parameters).
 # Usage: gw_sh scripts/build_nipu.tcl
 # Output: NIPU_FPGA/impl/pnr/NIPU_FPGA.fs
-set repo /home/bismillah/Projects/NIPU
+set repo /home/bismillah/Projects/NIPU/NIPUChip
 set src  $repo/NIPU_FPGA/src
 set bdir /tmp/opencode/nipu_build
 

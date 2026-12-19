@@ -115,7 +115,7 @@ class Nipu:
     def recover(self):
         """Reflash the bitstream over JTAG to clear a hung FPGA."""
         import subprocess
-        bit = "/home/bismillah/Projects/NIPU/NIPU_FPGA/impl/pnr/NIPU_FPGA.fs"
+        bit = "/home/bismillah/Projects/NIPU/NIPUChip/NIPU_FPGA/impl/pnr/NIPU_FPGA.fs"
         try:
             subprocess.run(["openFPGALoader", "-c", "ft232", bit],
                            capture_output=True, timeout=180)

@@ -16,7 +16,7 @@ import numpy as np
 from benchmark_nipu import Nipu
 
 PORT = "/dev/ttyUSB0"
-FLASH = "/home/bismillah/Projects/NIPU/NIPU_FPGA/impl/pnr/NIPU_FPGA.fs"
+FLASH = "/home/bismillah/Projects/NIPU/NIPUChip/NIPU_FPGA/impl/pnr/NIPU_FPGA.fs"
 
 
 def reflash():
