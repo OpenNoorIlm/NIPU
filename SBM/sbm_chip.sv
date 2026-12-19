@@ -22,6 +22,7 @@ module sbm_chip #(
     input  logic        req_valid,
     input  logic [63:0] req_addr,
     input  logic        req_write,
+    input  logic [15:0] req_wdata,
     output logic        issue_activate,
     output logic        issue_valid,
     output logic        issue_write,
@@ -30,7 +31,10 @@ module sbm_chip #(
     output logic [15:0] stat_activates,
     output logic [15:0] stat_refreshes,
     output logic [15:0] stat_hits,
-    output logic [15:0] stat_misses
+    output logic [15:0] stat_misses,
+    output logic [15:0] rdata,
+    output logic        rdata_valid,
+    output logic        row_open_err
 );
     localparam int BANK_BITS = BANK_LOG;
 
@@ -59,6 +63,14 @@ module sbm_chip #(
         .issue_activate(issue_activate), .issue_valid(issue_valid),
         .issue_write(issue_write), .ready(ready),
         .stat_hits(stat_hits), .stat_misses(stat_misses));
+
+    // ---- DRAM model driven by the scheduled commands ----
+    sbm_dram_model #(.NBANKS(1 << BANK_LOG), .ROW_BITS(ROW_BITS), .COL_BITS(COL_BITS)) u_dm (
+        .clk(clk), .rst_n(rst_n),
+        .act(issue_activate), .act_bank(bank), .act_row(row16),
+        .rd(issue_valid && !issue_write), .wr(issue_valid && issue_write),
+        .bank(bank), .col(col), .wdata(req_wdata),
+        .rdata(rdata), .rdata_valid(rdata_valid), .row_open_err(row_open_err));
 
     // ---- counters ----
     always_ff @(posedge clk or negedge rst_n) begin
