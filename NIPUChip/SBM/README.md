@@ -46,3 +46,12 @@ now, and makes the chip version a parameter change.
 2. BSRAM cache policy for operand tiles.
 3. Lane model registers reporting modeled vs physical bandwidth.
 4. Full sweep + random suites through the SBM path, then the chip target reuses it.
+
+## Integration note
+
+Wiring sbm_ctrl into nipu_top (CONFIG sub-address 0x5Bxx, DMA start OR-ed,
+clear joined with the network reset) pushed synthesis to 25,212 LUTs against
+the GW2A-18C's 20,736 (the standalone two-network top was 13,595). The
+integration was reverted; sbm_ctrl stays a standalone, simulated block until
+the top's logic budget is freed (e.g. sharing the parser/config decode or
+trimming the second network's float resources).
