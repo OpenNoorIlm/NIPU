@@ -84,7 +84,8 @@ module nipu_top (
 
     bram_ctrl u_bram (                                   // BSRAM controller for the lower 32K words
         .pclk(clk_100m), .fclk(clk_400m), .ck(clk_400m_90), .resetn(sys_rst_n), // clocks + reset
-        .rd(bram_rd), .wr(bram_wr), .refresh(1'b0), .addr(ddr3_addr),           // no refresh needed for SRAM
+        .rd(bram_rd), .wr(bram_wr), .refresh(1'b0), .ack(mem_ack),              // no refresh needed for SRAM
+        .addr(ddr3_addr),                                                      // shared word address
         .din(ddr3_din), .dout(bram_dout),
         .data_ready(bram_ready), .busy(bram_busy),
         .write_level_done(), .read_calib_done()           // calibration outputs unused for BSRAM
@@ -261,6 +262,8 @@ module nipu_top (
 
     wire uart_read_active = (rstate != R_IDLE); // read engine owns the memory port while active
     assign mem_busy = ddr3_busy || uart_read_active; // the DMA must not touch the port meanwhile
+    // ack for the BSRAM read handshake: whoever captures the data consumes it
+    wire mem_ack = dma_cap || (rstate == R_CAPTURE && cap_cnt == 6'd30);
 
     // Track whether the DMA's most recent read command was actually issued
     // (it is masked while the read engine owns the mux). Only then may the
