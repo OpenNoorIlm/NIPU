@@ -7,6 +7,7 @@ module sbm_tb;
     logic [26:0] dma_src;
     logic [15:0] cfg_out;
     logic [7:0] status;
+    logic [15:0] stat_jobs; logic [31:0] stat_cycles, stat_words;
 
     sbm_ctrl dut (.*);
     always #5 clk = ~clk;
@@ -24,7 +25,7 @@ module sbm_tb;
         if (!dma_start || dma_src !== 27'h100) $display("FAIL: start=%b src=%h", dma_start, dma_src);
         else $display("PASS: dma started at %h", dma_src);
         @(posedge clk); dma_done = 1; @(posedge clk); dma_done = 0; @(posedge clk); #1;
-        $display("busy after done = %b (want 0)", busy);
+        $display("busy after done = %b (want 0), jobs=%d words=%d cycles=%d", busy, stat_jobs, stat_words, stat_cycles);
         $finish;
     end
 endmodule

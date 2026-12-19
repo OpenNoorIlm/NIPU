@@ -27,7 +27,12 @@ module sbm_ctrl (
     output logic        clear_out,
     output logic [15:0] cfg_out,
     output logic        busy,
-    output logic [7:0]  status
+    output logic [7:0]  status,
+    // lane model counters: words moved by the array jobs and the cycles they
+    // took, so the host can compute achieved words/s (x 2 bytes = GB/s)
+    output logic [15:0] stat_jobs,
+    output logic [31:0] stat_cycles,
+    output logic [31:0] stat_words
 );
     // ---- tile table: 4 entries, 16-bit operand base ----
     logic [15:0] tile_base [0:3];
@@ -49,6 +54,7 @@ module sbm_ctrl (
             for (int i = 0; i < 4; i++) tile_base[i] <= '0;
             count <= 0; state <= IDLE;
             dma_start <= 0; dma_src <= 0; clear_out <= 0; cfg_out <= 0; busy <= 0;
+            stat_jobs <= 0; stat_cycles <= 0; stat_words <= 0;
         end else begin
             dma_start <= 0; clear_out <= 0;
 
@@ -73,6 +79,8 @@ module sbm_ctrl (
                             dma_src   <= {11'b0, tile_base[fifo[0][3:2]]};
                             dma_start <= 1;
                             busy      <= 1;
+                            stat_jobs  <= stat_jobs + 16'd1;
+                            stat_words <= stat_words + 32'd64;   // 32 in + 32 out
                             state     <= RUN;
                         end else begin
                             clear_out <= 1;          // CLEAR
@@ -81,7 +89,10 @@ module sbm_ctrl (
                         end
                     end
                 end
-                RUN:      if (dma_done) begin busy <= 0; state <= IDLE; end
+                RUN: begin
+                    stat_cycles <= stat_cycles + 32'd1;
+                    if (dma_done) begin busy <= 0; state <= IDLE; end
+                end
                 CLEAR_ST: begin busy <= 0; state <= IDLE; end
                 default:  state <= IDLE;
             endcase
