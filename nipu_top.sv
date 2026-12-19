@@ -115,6 +115,7 @@ module nipu_top (
     logic [15:0] dbg_a0, dbg_b0, dbg_rb0; logic [31:0] dbg_c0; // probes: A, B, DMA buffer word, C
     logic [3:0] dma_state; logic [2:0] net_state;             // probes: DMA / network FSM states
     logic [5:0] dma_idx; logic dma_cap;                       // probes: DMA word index / capture strobe
+    logic dma_mis; logic cap_frozen;                          // read mismatch / capture frozen
     logic dma_abort;                                          // DMA abandoned a stuck job
     logic cmd_clear;                                          // explicit host CLEAR command
     logic dma_rd_ok;                                          // the DMA's last read really reached the controller
@@ -128,7 +129,7 @@ module nipu_top (
         .ddr3_dout(ddr3_dout), .ddr3_data_ready(dma_data_ready), .ddr3_busy(mem_busy),
         .net_we(net_we), .net_sel(net_sel), .net_addr(net_addr), .net_wdata(net_wdata), // MAC side
         .net_c_mem(net_c_mem), .net_start(net_start), .net_done(net_done),
-        .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .dbg_idx(dma_idx), .dbg_cap(dma_cap), .job_abort(dma_abort)
+        .dbg_rb0(dbg_rb0), .dbg_state(dma_state), .dbg_idx(dma_idx), .dbg_cap(dma_cap), .dbg_mis(dma_mis), .job_abort(dma_abort)
     );
 
     // Runtime precision config (OP_CONFIG packet). Default: INT12.
@@ -298,8 +299,14 @@ module nipu_top (
     // 0x3800..0x39FF (write pointer in probe word 10).
     logic [24:0] capd_mem [0:511];        // {ddr3_addr[8:0], ddr3_dout[15:0]}
     logic [8:0] capd_wr;
+    // Freeze the captures at the first read mismatch so the buffer ends at
+    // the moment of the fault; a host CLEAR re-arms it.
     always_ff @(posedge clk_100m) begin
-        if (dma_cap) begin
+        if (cmd_clear)       cap_frozen <= 1'b0;
+        else if (dma_mis)    cap_frozen <= 1'b1;
+    end
+    always_ff @(posedge clk_100m) begin
+        if (!cap_frozen && dma_cap) begin
             capd_mem[capd_wr] <= {ddr3_addr[8:0], ddr3_dout};
             capd_wr <= capd_wr + 9'd1;
         end
@@ -323,6 +330,7 @@ module nipu_top (
             6'd8:    dbg_word = {10'b0, rstate};
             6'd9:    dbg_word = {7'b0, cap_wr};
             6'd10:   dbg_word = {7'b0, capd_wr};
+            6'd11:   dbg_word = {15'b0, cap_frozen};
             default: dbg_word = 16'hDEAD;   // marker for out-of-range probe
         endcase
     end

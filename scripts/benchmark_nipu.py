@@ -166,7 +166,11 @@ class Nipu:
         """
         words = [int(w) & 0xFFFF for w in words]
         n = max(32, len(words))
-        for _ in range(tries):
+        for attempt in range(tries):
+            if attempt:
+                # toggle every bit first: flushes stale/stuck operand bits
+                self.write_bulk(base, [w ^ 0xFFFF for w in words])
+                time.sleep(0.01)
             self.write_bulk(base, words)
             time.sleep(0.01)
             back = self.read_block_bin(base, n)

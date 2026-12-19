@@ -58,6 +58,7 @@ module dma (
     output logic [3:0]  dbg_state,                               // debug: FSM state
     output logic [5:0]  dbg_idx,                                 // debug: current word index
     output logic        dbg_cap,                                // debug: read word being captured
+    output logic        dbg_mis,                                // debug: two reads of one word differ
     output logic        job_abort                               // 1-cycle pulse: the job was abandoned
 );
     typedef enum logic [3:0] {
@@ -198,4 +199,5 @@ module dma (
     assign dbg_state = state;                      // expose the FSM state for debug
     assign dbg_idx = idx;
     assign dbg_cap = (state == READ_CAPTURE && cap_cnt == 6'd30);
+    assign dbg_mis = (state == READ_CAPTURE && cap_cnt == 6'd30 && second && (ddr3_dout != dout_first));
 endmodule
