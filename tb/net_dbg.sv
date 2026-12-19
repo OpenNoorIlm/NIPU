@@ -23,26 +23,29 @@ module net_dbg;
         @(posedge clk); host_we = 0;
     endtask
 
-    integer i, beats;
+    integer i, beats, run;
+    logic stop;
     initial begin
-        repeat (5) @(posedge clk);     // hold reset for several clocks
-        #1 rst_n = 1;                 // release between edges (no race)
-        for (i = 0; i < 16; i++) wr(1'b0, i[3:0], (i % 4 == i / 4) ? 16'd1 : 16'd0);   // A = I
-        for (i = 0; i < 16; i++) wr(1'b1, i[3:0], i + 1);                              // B = 1..16
-        $display("a_mem[0]=%0d a_mem[5]=%0d b_mem[0]=%0d b_mem[5]=%0d",
-                 dut.a_mem[0], dut.a_mem[5], dut.b_mem[0], dut.b_mem[5]);
-        @(posedge clk); start = 1; @(posedge clk); start = 0;
-        for (beats = 0; beats < 300; beats++) begin
-            @(posedge clk);
-            if (dut.ce)
-                $display("ce: state=%0d done=%b pend=%b%b%b%b val=%0d idx=%0d acc0=%0d acc5=%0d",
-                         dut.state, done,
-                         dut.COMP[3].comp.pending, dut.COMP[2].comp.pending,
-                         dut.COMP[1].comp.pending, dut.COMP[0].comp.pending,
-                         dut.comp_val[0], dut.comp_idx[0], dut.c_reg[0], dut.c_reg[5]);
+        repeat (5) @(posedge clk);
+        #1 rst_n = 1;
+        for (run = 0; run < 2; run++) begin
+            for (i = 0; i < 16; i++) wr(1'b0, i[3:0], 16'd1);   // A = ones
+            for (i = 0; i < 16; i++) wr(1'b1, i[3:0], i + 1);   // B = 1..16
+            @(posedge clk); start = 1; @(posedge clk); start = 0;
+            stop = 0; beats = 0;
+            while (beats < 800 && !stop) begin
+                @(posedge clk);
+                if (dut.ce)
+                    $display("run%0d ce: state=%0d done=%b pend=%b val=%0d idx=%0d acc0=%0d acc5=%0d",
+                             run, dut.state, done, dut.COMP[0].comp.pending,
+                             dut.comp_val[0], dut.comp_idx[0], dut.c_reg[0], dut.c_reg[5]);
+                if (done) begin
+                    $display("run%0d DONE acc0=%0d acc5=%0d", run, dut.c_reg[0], dut.c_reg[5]);
+                    stop = 1;
+                end
+                beats = beats + 1;
+            end
         end
-        $display("final c_mem[0]=%0d c_mem[5]=%0d done=%b state=%0d",
-                 $signed(c_mem[0 +: 32]), $signed(c_mem[5*32 +: 32]), done, dut.state);
         $finish;
     end
 endmodule

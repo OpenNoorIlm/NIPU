@@ -44,7 +44,10 @@ module net_tb2;
             for (i = 0; i < 16; i++) wr(1'b0, i[3:0], A[i][15:0]);
             for (i = 0; i < 16; i++) wr(1'b1, i[3:0], B[i][15:0]);
             @(posedge clk); start = 1; @(posedge clk); start = 0;
-            @(posedge clk); while (!done) @(posedge clk);
+            // the previous run's done may still be high: wait for it to clear,
+            // then for the new one
+            @(posedge clk); while (done) @(posedge clk);
+            while (!done) @(posedge clk);
             for (i = 0; i < 16; i++)
                 if ($signed(c_mem[i*32 +: 32]) !== E[i]) begin
                     $display("case %0d word %0d: got %0d want %0d", n, i, $signed(c_mem[i*32 +: 32]), E[i]);
