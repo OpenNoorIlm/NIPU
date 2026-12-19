@@ -201,3 +201,22 @@ enable so the beat period is the only variable:
 
 So the reliable operating point is 24.89 MHz with a /64 MAC enable: twice
 the array throughput of the old 6.22 MHz /32 configuration.
+
+## Open bug (2026-12-19): first operand word 0xFFFF / 0x7FFF fails
+
+With the acked handshake build, a full dense random suite ran 25/25 exact
+on hardware, but bulk operand streams whose first word is 0xFFFF (or
+0x7FFF) fail verification repeatedly while 0xFFFE passes:
+
+| first word | rest | result |
+|---|---|---|
+| 0xFFFF | 31 zeros | FAIL |
+| 0xFFFF | 15 zeros + 1,2,3,4 | FAIL |
+| 0xFFFF | 15 zeros + 5,6,7,8 | FAIL |
+| 0xFFFF | 14 zeros + 1 + 1,2,3,4 | FAIL |
+| 0x7FFF | 15 zeros + 1,2,3,4 | FAIL |
+| 0xFFFE | 15 zeros + 1,2,3,4 | OK |
+
+Deterministic for a given payload. Candidate next probes: write 0xFFFF to a
+different word index, split the 0xFFFF word out of the stream, check the
+on-chip address+data capture for the failed word.
