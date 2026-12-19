@@ -259,3 +259,6 @@ wrong, 1 lost run. Cliff is now between /52 and /48.
 
 /50 at 24.89 MHz (2.00 us per beat): exact - sweep 0/10, seed 1: 0/384
 wrong, 1 lost run. Cliff is between /50 and /48 (last two steps left).
+
+/50 full suite (seeds 1-5): 0 wrong elements out of 1952, 3 lost runs
+(all detected and raised, none silently wrong).
