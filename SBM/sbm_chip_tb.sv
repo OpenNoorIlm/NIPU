@@ -23,15 +23,15 @@ module sbm_chip_tb;
 
     initial begin
         repeat (3) @(posedge clk); rst_n = 1; @(posedge clk);
-        for (int i = 0; i < 16; i++) req(i);
-        for (int i = 0; i < 16; i++) req(i);       // repeat: same rows -> hits
+        for (int i = 0; i < 64; i++) req(i);
+        for (int i = 0; i < 64; i++) req(i);       // repeat: same rows -> hits
         @(posedge clk); #1;
-        if (stat_issues !== 32) begin $display("FAIL: %0d issues (want 32)", stat_issues); errors++; end
-        if (stat_hits !== 30 || stat_misses !== 2) begin $display("FAIL: hits=%0d misses=%0d (want 30/2)", stat_hits, stat_misses); errors++; end
+        if (stat_issues !== 128) begin $display("FAIL: %0d issues (want 128)", stat_issues); errors++; end
+        if (stat_hits !== 124 || stat_misses !== 4) begin $display("FAIL: hits=%0d misses=%0d (want 124/4)", stat_hits, stat_misses); errors++; end
         // bursts 0..7 touch 8 channels x bank 0; the next 8 hit bank 1 rows -> activates
         if (stat_activates > 16) begin $display("FAIL: too many activates %0d", stat_activates); errors++; end
         if (errors == 0)
-            $display("PASS: 32 requests, issues=%0d hits=%0d activates=%0d refreshes=%0d",
+            $display("PASS: 128 requests, issues=%0d hits=%0d activates=%0d refreshes=%0d",
                      stat_issues, stat_hits, stat_activates, stat_refreshes);
         else $display("FAILED");
         $finish;
