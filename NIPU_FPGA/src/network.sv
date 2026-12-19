@@ -93,7 +93,7 @@ module network #(
             ce      <= 1'b0;               // no enable out of reset
         end else begin
             div_cnt <= div_cnt + 7'd1;      // 5-bit add: wraps 31 -> 0 naturally
-            ce      <= (div_cnt == 7'd55);   // registered compare: one-cycle pulse
+            ce      <= (div_cnt == 7'd51);   // registered compare: one-cycle pulse
         end
     end
 

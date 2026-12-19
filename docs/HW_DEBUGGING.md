@@ -253,3 +253,6 @@ At 24.89 MHz, after the correctness fixes:
 | 1.29 us | /32  | operand load does not verify |
 
 The reliable cliff sits between /56 and /48 at this clock.
+
+/52 at 24.89 MHz (2.07 us per beat): exact - sweep 0/10, seed 1: 0/384
+wrong, 1 lost run. Cliff is now between /52 and /48.
